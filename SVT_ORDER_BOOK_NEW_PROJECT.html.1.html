@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1565C0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SVT ORDER BOOK (NEW PROJECT)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1565C0;--bluedark:#0D47A1;--bluelight:#1976D2;--bluepale:#E3F2FD;--accent:#FF6F00;--green:#2E7D32;--red:#C62828;--yellow:#F57F17;--gray:#f5f7fa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins','Noto Sans Kannada',sans-serif;background:var(--gray);max-width:480px;margin:0 auto;min-height:100vh;}
+.hdr{background:linear-gradient(135deg,var(--bluedark),var(--bluelight));padding:16px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 3px 15px rgba(0,0,0,0.25);width:100%;display:block;}
+.hdr h1{font-size:26px;font-weight:800;color:#fff;letter-spacing:3px;}
+.hdr h2{font-size:18px;font-weight:700;color:#90CAF9;letter-spacing:2px;}
+.sbadge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.15);border-radius:20px;padding:3px 12px;font-size:11px;color:#fff;margin-top:6px;}
+.sdot{width:8px;height:8px;border-radius:50%;background:#69F0AE;}
+.sdot.off{background:#FF5252;}
+.offalert{background:linear-gradient(90deg,#E65100,#FF6F00);color:#fff;padding:9px 14px;font-size:12px;font-weight:600;display:none;align-items:center;gap:8px;}
+.offalert.show{display:flex;}
+.tabs{display:flex;background:#fff;border-bottom:3px solid var(--bluepale);position:sticky;top:88px;z-index:99;box-shadow:0 2px 8px rgba(0,0,0,0.07);overflow-x:auto;}
+.tab{flex:1;min-width:72px;padding:9px 4px;text-align:center;font-size:10px;font-weight:600;color:#aaa;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);background:var(--bluepale);}
+.tab .ti{font-size:17px;display:block;margin-bottom:1px;}
+.page{display:none;padding:12px;padding-bottom:90px;}
+.page.active{display:block;}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 4px 20px rgba(21,101,192,0.12);border-left:4px solid var(--blue);}
+.card.green{border-left-color:var(--green);}
+.card.orange{border-left-color:var(--accent);}
+.ctitle{font-size:14px;font-weight:700;color:var(--bluedark);margin-bottom:12px;}
+label{font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:3px;}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid #e0e0e0;border-radius:10px;font-size:14px;font-family:inherit;margin-bottom:9px;background:#fafafa;transition:border 0.2s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);background:#fff;}
+.r2{display:flex;gap:8px;}
+.r2>*{flex:1;}
+.btn{padding:12px 16px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-bottom:8px;transition:all 0.2s;}
+.btn:active{transform:scale(0.97);}
+.bblu{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(21,101,192,0.35);}
+.bgrn{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(46,125,50,0.3);}
+.bwa{background:#25D366;color:#fff;box-shadow:0 4px 12px rgba(37,211,102,0.4);}
+.bred{background:var(--red);color:#fff;}
+.bgry{background:#e0e0e0;color:#333;}
+.bpur{background:#7B1FA2;color:#fff;box-shadow:0 4px 12px rgba(123,31,162,0.35);}
+.borg{background:var(--accent);color:#fff;}
+.bsm{padding:6px 12px;font-size:11px;width:auto;margin-bottom:0;border-radius:8px;}
+.itbl{width:100%;border-collapse:collapse;font-size:13px;}
+.itbl th{background:var(--bluepale);color:var(--bluedark);padding:8px 5px;text-align:left;font-size:10px;font-weight:700;}
+.itbl td{padding:7px 5px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
+.itbl tr:last-child td{border-bottom:none;}
+.itbl input{margin-bottom:0;padding:5px 7px;font-size:13px;}
+.iname{font-weight:600;color:var(--bluedark);font-size:12px;}
+.kgbadge{background:#FFF3E0;color:var(--accent);font-size:9px;font-weight:700;padding:1px 5px;border-radius:5px;}
+.pend{font-weight:700;color:var(--accent);}
+.pend.ok{color:#aaa;}
+.tbox{background:linear-gradient(135deg,var(--bluedark),var(--bluelight));color:#fff;border-radius:12px;padding:12px 16px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;}
+.tlbl{font-size:12px;opacity:0.85;}
+.tamt{font-size:22px;font-weight:800;}
+.pendsumm{background:#FFF8E1;border-radius:10px;padding:11px 12px;margin-top:8px;border-left:3px solid var(--yellow);}
+.pendsumm-title{font-size:12px;font-weight:700;color:var(--yellow);margin-bottom:5px;}
+.pendline{font-size:12px;color:#555;padding:2px 0;border-bottom:1px dashed #ffe082;}
+.pendline:last-child{border-bottom:none;}
+.sechdr{font-size:13px;font-weight:700;color:var(--bluedark);margin:13px 0 7px;display:flex;align-items:center;gap:6px;}
+.sechdr::after{content:'';flex:1;height:2px;background:var(--bluepale);border-radius:2px;}
+.hitem{background:#fff;border-radius:12px;padding:12px;margin-bottom:9px;box-shadow:0 2px 10px rgba(0,0,0,0.07);border-left:4px solid var(--blue);cursor:pointer;}
+.hitem.delrec{border-left-color:var(--green);}
+.hmeta{display:flex;justify-content:space-between;align-items:flex-start;}
+.hname{font-weight:700;font-size:14px;color:var(--bluedark);}
+.hdetail{font-size:11px;color:#666;margin-top:3px;}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;}
+.bbadge{background:var(--bluepale);color:var(--blue);}
+.gbadge{background:#E8F5E9;color:var(--green);}
+.hact{display:flex;gap:6px;margin-top:8px;}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;}
+.chip{background:var(--bluepale);color:var(--bluedark);border-radius:20px;padding:4px 11px;font-size:11px;font-weight:600;cursor:pointer;border:2px solid transparent;}
+.chip.sel{background:var(--blue);color:#fff;}
+.pricrow{display:flex;align-items:center;gap:6px;background:var(--bluepale);border-radius:10px;padding:9px 12px;margin-bottom:7px;}
+.pricrow .pname{flex:1;font-weight:600;font-size:13px;color:var(--bluedark);}
+.pricrow input{width:90px;margin-bottom:0;padding:6px 8px;font-size:13px;flex-shrink:0;}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;padding:9px 20px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;transition:all 0.3s;z-index:9999;white-space:nowrap;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.movo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;}
+.movo.show{display:flex;}
+.mo{background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px;max-height:88vh;overflow-y:auto;}
+.motitle{font-size:16px;font-weight:800;color:var(--bluedark);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+.empty{text-align:center;padding:36px 20px;color:#bbb;}
+.empty .ei{font-size:44px;margin-bottom:10px;}
+.sugg{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:2px solid var(--blue);border-radius:10px;z-index:300;box-shadow:0 8px 24px rgba(21,101,192,0.2);max-height:220px;overflow-y:auto;}
+.suggitem{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--bluepale);display:flex;align-items:center;gap:10px;}
+.suggitem:last-child{border-bottom:none;}
+.suggitem:active{background:var(--bluepale);}
+.sname{font-weight:700;font-size:14px;color:var(--bluedark);}
+.sphone{font-size:11px;color:#888;}
+.sarea{font-size:10px;background:var(--bluepale);color:var(--blue);border-radius:6px;padding:1px 6px;font-weight:600;}
+.shi{color:var(--blue);font-weight:800;}
+.bccard{background:linear-gradient(135deg,#E3F2FD,#fff);border:2px solid var(--bluelight);border-radius:14px;padding:16px;margin-bottom:12px;}
+</style>
+
+<link rel="manifest" id="pwaManifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SVT ORDER BOOK">
+</head>
+<body>
+
+<div class="hdr">
+  <div style="text-align:center;width:100%;">
+    <div style="font-size:26px;font-weight:800;color:#fff;letter-spacing:3px;font-family:Poppins,sans-serif;">S V T</div>
+    <div style="font-size:44px;line-height:1.1;margin:2px 0;">🤝</div>
+    <div style="font-size:18px;font-weight:700;color:#90CAF9;letter-spacing:2px;font-family:Poppins,sans-serif;">NANJANGUD</div>
+  </div>
+  <div style="display:flex;justify-content:center;margin-top:6px;gap:8px;flex-wrap:wrap;">
+    <div class="sbadge"><span class="sdot" id="sDot"></span><span id="sTxt">Online</span><span id="qBadge" style="display:none;background:#FF6F00;color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;margin-left:4px;"></span></div>
+    <span onclick="document.getElementById('homeMo').style.display='flex'" style="background:#69F0AE;color:#1a1a1a;border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;cursor:pointer;">📱 Home Screen</span>
+    <span id="installBtn" onclick="installApp()" style="display:none;background:#FFD54F;color:#1a1a1a;border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;cursor:pointer;">⬇️ Install</span>
+  </div>
+</div>
+<div class="offalert" id="offAlert">⚠️ Offline — Messages queued, auto-send when online</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="goPage('order')"><span class="ti">📋</span>Order</div>
+  <div class="tab" onclick="goPage('delivery')"><span class="ti">🚚</span>Delivery</div>
+  <div class="tab" onclick="goPage('customers')"><span class="ti">👥</span>Customers</div>
+  <div class="tab" onclick="goPage('rates')"><span class="ti">💰</span>Rates</div>
+</div>
+
+<!-- ORDER PAGE -->
+<div class="page active" id="pg-order">
+  <div class="card">
+    <div class="ctitle">👤 ಗ್ರಾಹಕ ವಿವರ</div>
+    <label>ಗ್ರಾಹಕರ ಹೆಸರು</label>
+    <div style="position:relative;">
+      <input type="text" id="oName" placeholder="ಹೆಸರು ಟೈಪ್ ಮಾಡಿ..." oninput="showSugg(this.value)" onblur="hideSugg()" autocomplete="off">
+      <div class="sugg" id="suggBox"></div>
+    </div>
+    <label>📱 Mobile Number 1 <span style="color:var(--red);font-weight:700;">*</span> (ಕಡ್ಡಾಯ)</label>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:9px;">
+      <input type="tel" id="oPhone" placeholder="10 digit number" maxlength="20" style="margin-bottom:0;flex:1;" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,20)" onpaste="setTimeout(()=>{let v=this.value.replace(/[^0-9]/g,'');this.value=v.slice(0,20);},50)">
+      <a href="tel:" onclick="handleTelClick(event,'oPhone')" style="background:var(--blue);color:#fff;border:none;border-radius:10px;padding:11px 12px;font-size:18px;cursor:pointer;flex-shrink:0;text-decoration:none;display:flex;align-items:center;">📞</a>
+    </div>
+    <label>📱 Mobile Number 2 <span style="color:#aaa;font-size:11px;">(ಐಚ್ಛಿಕ)</span></label>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:9px;">
+      <input type="tel" id="oPhone2" placeholder="10 digit number (optional)" maxlength="20" style="margin-bottom:0;flex:1;" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,20)" onpaste="setTimeout(()=>{let v=this.value.replace(/[^0-9]/g,'');this.value=v.slice(0,20);},50)">
+    </div>
+    <div class="r2">
+      <div><label>ದಿನಾಂಕ</label><input type="date" id="oDate"></div>
+      <div><label>Type</label><select id="oType"><option value="order">📋 Order</option><option value="delivery">🚚 Delivery</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">📦 Items &amp; Quantity</div>
+    <table class="itbl">
+      <thead><tr><th>Item</th><th style="color:#1565C0;">🔵 Ordered</th><th style="color:#C62828;">🔴 Delivered</th><th style="color:#2E7D32;">🟢 Pending</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody id="oTbody"></tbody>
+    </table>
+    <div class="tbox"><div><div class="tlbl">ಒಟ್ಟು ಮೊತ್ತ</div><div class="tamt">₹<span id="oTot">0</span></div></div><span style="font-size:22px">🧾</span></div>
+    <div id="oPend"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">📝 ಟಿಪ್ಪಣಿ</div>
+    <textarea id="oNote" rows="2" placeholder="ವಿಶೇಷ ಸೂಚನೆ..." style="margin-bottom:0;"></textarea>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+    <button class="btn bpur" style="flex-direction:column;padding:14px 10px;margin-bottom:0;" onclick="doSaveCopy()"><span style="font-size:20px;">💾📋</span><span style="font-size:12px;margin-top:2px;">Save + Copy</span></button>
+    <button class="btn bwa" style="flex-direction:column;padding:14px 10px;margin-bottom:0;" onclick="doSaveWA()"><span style="font-size:20px;">💾📱</span><span style="font-size:12px;margin-top:2px;">Save + WA</span></button>
+  </div>
+  <button class="btn borg" onclick="doClear()">🔄 Clear ಮಾಡಿ</button>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin:13px 0 7px;">
+    <div class="sechdr" style="margin:0;flex:1;">📜 ಹಿಂದಿನ Records (30 days)</div>
+    <button class="btn bblu" style="width:auto;margin:0;padding:7px 14px;font-size:12px;border-radius:10px;" onclick="downloadOrderList()">⬇️ Download</button>
+  </div>
+  <div id="oHist"></div>
+
+  <!-- ORDER SUMMARY -->
+  <div id="orderSummary" style="display:none;background:#fff;border-radius:14px;padding:16px;margin-top:12px;box-shadow:0 4px 20px rgba(21,101,192,0.12);border-left:4px solid var(--accent);">
+    <div style="font-size:14px;font-weight:800;color:var(--accent);margin-bottom:12px;">📊 ಒಟ್ಟು Pending Orders Summary</div>
+    <div id="orderSummaryContent"></div>
+  </div>
+</div>
+
+<!-- DELIVERY PAGE -->
+<div class="page" id="pg-delivery">
+  <!-- Summary Cards -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+    <div class="card" style="padding:14px;text-align:center;border-left-color:var(--green);">
+      <div style="font-size:28px;">✅</div>
+      <div style="font-size:22px;font-weight:800;color:var(--green);" id="dlvTotalCount">0</div>
+      <div style="font-size:11px;color:#777;">Total Deliveries</div>
+    </div>
+    <div class="card" style="padding:14px;text-align:center;border-left-color:var(--accent);">
+      <div style="font-size:28px;">⏳</div>
+      <div style="font-size:22px;font-weight:800;color:var(--accent);" id="dlvPendCount">0</div>
+      <div style="font-size:11px;color:#777;">Pending Orders</div>
+    </div>
+  </div>
+
+  <!-- Filter + Download -->
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+    <select id="dlvFilter" onchange="renderDeliveryReport()" style="flex:1;margin-bottom:0;font-size:12px;padding:8px 10px;">
+      <option value="delivery">✅ Deliveries</option>
+      <option value="order">📋 Pending Orders</option>
+      <option value="all">ಎಲ್ಲಾ</option>
+    </select>
+    <button class="btn bblu" style="width:auto;margin:0;padding:8px 12px;font-size:12px;" onclick="downloadDeliveryReport()">⬇️</button>
+  </div>
+  <!-- Customer filter -->
+  <div style="margin-bottom:10px;">
+    <select id="dlvCustFilter" onchange="renderDeliveryReport()" style="width:100%;margin-bottom:0;font-size:12px;padding:8px 10px;border:2px solid var(--green);border-radius:10px;">
+      <option value="all">👥 ಎಲ್ಲ Customers</option>
+    </select>
+  </div>
+
+  <div class="sechdr">🚚 Delivery Details (30 days)</div>
+  <div id="dlvList"></div>
+</div>
+
+<!-- CUSTOMERS PAGE -->
+<div class="page" id="pg-customers">
+  <div class="card">
+    <div class="ctitle">👤 ಹೊಸ ಗ್ರಾಹಕರು</div>
+    <div class="r2">
+      <div><label>ಹೆಸರು</label><input type="text" id="cName" placeholder="ಗ್ರಾಹಕರ ಹೆಸರು"></div>
+      <div>
+        <label>WhatsApp 1 <span style="color:var(--red);">*</span></label>
+        <div style="display:flex;gap:8px;margin-bottom:9px;">
+          <input type="tel" id="cPhone" placeholder="10 digits" maxlength="20" style="margin-bottom:0;flex:1;" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,20)" onpaste="setTimeout(()=>{let v=this.value.replace(/[^0-9]/g,'');this.value=v.slice(0,20);},50)">
+          <a href="tel:" onclick="handleTelClick(event,'cPhone')" style="background:var(--blue);color:#fff;border:none;border-radius:10px;padding:11px 12px;font-size:18px;cursor:pointer;flex-shrink:0;text-decoration:none;display:flex;align-items:center;">📞</a>
+        </div>
+        <label>WhatsApp 2 <span style="color:#aaa;font-size:10px;">(optional)</span></label>
+        <div style="display:flex;gap:8px;margin-bottom:9px;">
+          <input type="tel" id="cPhone2" placeholder="10 digits (optional)" maxlength="20" style="margin-bottom:0;flex:1;" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,20)" onpaste="setTimeout(()=>{let v=this.value.replace(/[^0-9]/g,'');this.value=v.slice(0,20);},50)">
+        </div>
+      </div>
+    </div>
+    <label>Area</label>
+    <button type="button" id="cAreaBtn" onclick="openAreaPicker()" style="width:100%;padding:10px 14px;border:2px solid #e0e0e0;border-radius:10px;background:#fafafa;font-size:14px;font-family:inherit;text-align:left;color:#888;margin-bottom:9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+      <span id="cAreaTxt">— Area ಆಯ್ಕೆ ಮಾಡಿ —</span><span>▾</span>
+    </button>
+    <input type="hidden" id="cArea" value="">
+    <button class="btn bblu" onclick="addCust()">➕ Customer Add ಮಾಡಿ</button>
+  </div>
+  <div class="sechdr">👥 ಎಲ್ಲಾ Customers</div>
+  <div id="custList"></div>
+  <div class="bccard">
+    <div class="ctitle" style="margin-bottom:10px;">📢 Broadcast Message</div>
+    <label>Area</label>
+    <button type="button" id="bcBtn" onclick="openBcPicker()" style="width:100%;padding:10px 14px;border:2px solid var(--blue);border-radius:10px;background:var(--bluepale);font-size:13px;font-family:inherit;text-align:left;color:var(--bluedark);margin-bottom:9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;">
+      <span id="bcTxt">📍 ಎಲ್ಲರಿಗೂ (All)</span><span>▾</span>
+    </button>
+    <input type="hidden" id="bcArea" value="all">
+    <label>Message</label>
+    <textarea id="bcMsg" rows="3" placeholder="ಉದಾ: ಅವಲಕ್ಕಿ ಬೆಲೆ ₹30 ಜಾಸ್ತಿ ಮಾಡಲಾಗಿದೆ..."></textarea>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button class="btn bwa" style="margin-bottom:0;" onclick="doBroadcast()">📢 Text Broadcast</button>
+      <button class="btn bblu" style="margin-bottom:0;width:auto;padding:12px 16px;" onclick="doImageBroadcast()">🖼️ Image</button>
+    </div>
+    <input type="file" id="bcImageInput" accept="image/*" style="display:none;" onchange="handleBcImage(this)">
+    <button id="bcNextBtn" class="btn bgrn" onclick="sendNextBc()" style="display:none;">➡️ ಮುಂದೆ</button>
+    <button id="bcPhone2Btn" class="btn" style="display:none;background:#FF6F00;color:#fff;margin-top:6px;" onclick="">📱 2ನೇ Number ಗೆ ಕಳಿಸಿ</button>
+    <button id="bcImgNextBtn" class="btn" style="display:none;background:#FF6F00;color:#fff;" onclick="sendNextImage()">📷 ಮುಂದೆ</button>
+    <button id="bcNextBtn" class="btn bgrn" onclick="sendNextBc()" style="display:none;">➡️ ಮುಂದೆ</button>
+  </div>
+</div>
+
+<!-- RATES PAGE -->
+<div class="page" id="pg-rates">
+  <div class="card">
+    <div class="ctitle">💰 Item Rates</div>
+    <p style="font-size:12px;color:#777;margin-bottom:12px;">Rate ಬದಲಾಯಿಸಿ Save ಒತ್ತಿ — Order ನಲ್ಲಿ auto update ಆಗುತ್ತದೆ</p>
+    <div id="ratesList"></div>
+    <button class="btn bblu" onclick="saveRates()">💾 Rates Save ಮಾಡಿ</button>
+  </div>
+  <div class="card orange">
+    <div class="ctitle">📣 Rate Change Broadcast</div>
+    <select id="rcItem"><option value="">— Item ಆಯ್ಕೆ ಮಾಡಿ —</option></select>
+    <div class="r2">
+      <div><label>ಹಳೆಯ ₹</label><input type="number" id="rcOld" placeholder="Old rate"></div>
+      <div><label>ಹೊಸ ₹</label><input type="number" id="rcNew" placeholder="New rate"></div>
+    </div>
+    <button class="btn bwa" onclick="doRateBC()">📣 Rate Change Broadcast</button>
+  </div>
+  <div class="card" style="border-left-color:var(--green);">
+    <div class="ctitle">💾 Backup / Restore</div>
+    <p style="font-size:12px;color:#777;margin-bottom:10px;">ಹೊಸ file ತೆರೆಯುವ ಮೊದಲು Backup ಮಾಡಿ. ಹೊಸ file ನಲ್ಲಿ Restore ಮಾಡಿದರೆ ಎಲ್ಲ data ವಾಪಸ್ ಬರುತ್ತದೆ.</p>
+    <button class="btn bgrn" onclick="doBackup()">⬇️ Backup ಮಾಡಿ (Download)</button>
+    <button class="btn bblu" onclick="document.getElementById('restoreInput').click()">⬆️ Restore ಮಾಡಿ (file ಆಯ್ಕೆ)</button>
+    <input type="file" id="restoreInput" accept=".json,application/json,text/plain" style="display:none;" onchange="doRestore(this)">
+  </div>
+  <div class="card" style="border-left-color:var(--accent);">
+    <div class="ctitle">🗺️ Areas (1–10)</div>
+    <p style="font-size:12px;color:#777;margin-bottom:10px;">Area ಹೆಸರು ಬರೆದು Save ಮಾಡಿ</p>
+    <div id="areasList"></div>
+    <button class="btn bblu" onclick="saveAreas()">💾 Areas Save ಮಾಡಿ</button>
+  </div>
+</div>
+
+<!-- MSG MODAL -->
+<div class="movo" id="msgMo">
+  <div class="mo">
+    <div class="motitle"><span>📨 Message</span><span onclick="closeMsgMo()" style="cursor:pointer;font-size:22px;">✕</span></div>
+    <textarea id="msgPrev" rows="11" style="font-size:12px;margin-bottom:10px;border-radius:10px;border:2px solid var(--bluepale);padding:11px;width:100%;font-family:monospace;"></textarea>
+    <button class="btn bblu" onclick="copyMsg()">📋 Copy</button>
+    <button class="btn bwa" onclick="sendWA()">💬 WhatsApp ಕಳಿಸಿ</button>
+    <button class="btn bgry" onclick="closeMsgMo()">ರದ್ದು</button>
+  </div>
+</div>
+
+<!-- DELIVERY MODAL -->
+<div class="movo" id="delMo">
+  <div class="mo">
+    <div class="motitle"><span>🚚 Delivery ಮಾಡಿ</span><span onclick="closeDelMo()" style="cursor:pointer;font-size:22px;">✕</span></div>
+    <div id="delInfo" style="background:var(--bluepale);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;"></div>
+    <table class="itbl" style="margin-bottom:12px;">
+      <thead><tr><th>Item</th><th>Ordered</th><th>Deliver</th><th>Pending</th><th>Rate</th></tr></thead>
+      <tbody id="delTbody"></tbody>
+    </table>
+    <label>📅 Delivery Date</label>
+    <input type="date" id="delDate" style="margin-bottom:12px;">
+    <label>📝 ಟಿಪ್ಪಣಿ</label>
+    <textarea id="delNote" rows="2" placeholder="ವಿಶೇಷ ಸೂಚನೆ..." style="margin-bottom:12px;"></textarea>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
+      <button class="btn bpur" style="flex-direction:column;padding:14px 10px;margin-bottom:0;" onclick="saveDel('copy')"><span style="font-size:18px;">💾📋</span><span style="font-size:11px;margin-top:2px;">Save+Copy</span></button>
+      <button class="btn bwa" style="flex-direction:column;padding:14px 10px;margin-bottom:0;" onclick="saveDel('wa')"><span style="font-size:18px;">💾📱</span><span style="font-size:11px;margin-top:2px;">Save+WA</span></button>
+    </div>
+    <button class="btn bgry" onclick="closeDelMo()">ರದ್ದು</button>
+  </div>
+</div>
+
+<!-- AREA PICKER MODAL -->
+<div class="movo" id="areaMo">
+  <div class="mo">
+    <div class="motitle"><span>🗺️ Area ಆಯ್ಕೆ ಮಾಡಿ</span><span onclick="closeAreaPicker()" style="cursor:pointer;font-size:22px;">✕</span></div>
+    <div id="areaPickList"></div>
+    <button class="btn bgry" style="margin-top:8px;" onclick="closeAreaPicker()">ರದ್ದು</button>
+  </div>
+</div>
+
+<!-- BC AREA MODAL -->
+<div class="movo" id="bcMo">
+  <div class="mo">
+    <div class="motitle"><span>📍 Area ಆಯ್ಕೆ</span><span onclick="closeBcPicker()" style="cursor:pointer;font-size:22px;">✕</span></div>
+    <p style="font-size:12px;color:#777;margin-bottom:10px;">ಒಂದು ಅಥವಾ ಹಲವು select ಮಾಡಬಹುದು</p>
+    <div id="bcAreaList"></div>
+    <button class="btn bblu" style="margin-top:10px;" onclick="confirmBc()">✅ Confirm</button>
+    <button class="btn bgry" onclick="closeBcPicker()">ರದ್ದು</button>
+  </div>
+</div>
+
+<!-- ADD TO ORDER MODAL -->
+<div class="movo" id="addOrdMo">
+  <div class="mo">
+    <div class="motitle"><span>➕ Order ಗೆ Add ಮಾಡಿ</span><span onclick="closeAddOrdMo()" style="cursor:pointer;font-size:22px;">✕</span></div>
+    <div id="addOrdInfo" style="background:var(--bluepale);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;font-weight:600;color:var(--bluedark);"></div>
+    <p style="font-size:12px;color:#777;margin-bottom:10px;">ಹೊಸ Order qty ಹಾಕಿ — ಹಳೆಯ qty ಜೊತೆ add ಆಗುತ್ತದೆ</p>
+    <table class="itbl" style="margin-bottom:12px;">
+      <thead><tr><th>Item</th><th>ಈಗಿರುವ Qty</th><th>ಹೊಸ Add Qty</th><th>ಒಟ್ಟು</th></tr></thead>
+      <tbody id="addOrdTbody"></tbody>
+    </table>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
+      <button class="btn bpur" style="flex-direction:column;padding:14px 10px;margin-bottom:0;" onclick="saveAddOrd('copy')"><span style="font-size:18px;">💾📋</span><span style="font-size:11px;margin-top:2px;">Save+Copy</span></button>
+      <button class="btn bwa" style="flex-direction:column;padding:14px 10px;margin-bottom:0;" onclick="saveAddOrd('wa')"><span style="font-size:18px;">💾📱</span><span style="font-size:11px;margin-top:2px;">Save+WA</span></button>
+    </div>
+    <button class="btn bgry" onclick="closeAddOrdMo()">ರದ್ದು</button>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="movo" id="reportMo">
+  <div class="mo">
+    <div class="motitle">
+      <span id="reportTitle">📋 Report</span>
+      <span onclick="closeReportMo()" style="cursor:pointer;font-size:22px;">✕</span>
+    </div>
+    <textarea id="reportText" rows="14" readonly style="font-size:11px;margin-bottom:12px;border-radius:10px;border:2px solid var(--bluepale);padding:11px;width:100%;font-family:monospace;background:#fafafa;"></textarea>
+    <button class="btn bblu" onclick="copyReport()">📋 Copy ಮಾಡಿ</button>
+    <button class="btn bwa" onclick="shareReportWA()">📤 WhatsApp ಗೆ Share</button>
+    <button class="btn bgry" onclick="closeReportMo()">ಮುಚ್ಚಿ</button>
+  </div>
+</div>
+
+<!-- FULL REPORT MODAL -->
+<div id="reportFullMo" style="display:none;position:fixed;inset:0;background:#fff;z-index:500;flex-direction:column;">
+  <div style="background:#1565C0;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;">
+    <span style="font-weight:700;font-size:15px;">📋 Order Report</span>
+    <div style="display:flex;gap:8px;">
+      <button onclick="doPdfSave()" style="background:#FF6F00;border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">🖨️ PDF Save</button>
+      <button onclick="shareReportWA()" style="background:#25D366;border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">💬 WA</button>
+      <button onclick="closeReportFull()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;">✕</button>
+    </div>
+  </div>
+  <iframe id="reportFrame" style="flex:1;width:100%;border:none;height:calc(100vh - 50px);" srcdoc=""></iframe>
+</div>
+
+<!-- HOME SCREEN MODAL -->
+<div id="homeMo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:500;align-items:flex-end;">
+  <div style="background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px;max-height:90vh;overflow-y:auto;">
+    <div style="font-size:16px;font-weight:800;color:var(--bluedark);margin-bottom:16px;display:flex;justify-content:space-between;">
+      <span>📱 Home Screen ಗೆ Add ಮಾಡಿ</span>
+      <span onclick="document.getElementById('homeMo').style.display='none'" style="cursor:pointer;font-size:22px;">✕</span>
+    </div>
+
+    <div style="background:var(--bluepale);border-radius:12px;padding:14px;margin-bottom:12px;">
+      <div style="font-weight:700;color:var(--bluedark);margin-bottom:10px;">📋 Step by Step:</div>
+
+      <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;">
+        <span style="background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">1</span>
+        <div style="font-size:13px;color:#333;">WhatsApp → <b>My No 1</b> chat ತೆರೆಯಿರಿ</div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;">
+        <span style="background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">2</span>
+        <div style="font-size:13px;color:#333;"><b>SVT_ORDER_BOOK</b> file ಒತ್ತಿ open ಮಾಡಿ</div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;">
+        <span style="background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">3</span>
+        <div style="font-size:13px;color:#333;">ಮೇಲೆ ಬಲಭಾಗದಲ್ಲಿ <b>⋮</b> ಒತ್ತಿ</div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;">
+        <span style="background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">4</span>
+        <div style="font-size:13px;color:#333;"><b>Share</b> ಒತ್ತಿ → <b>Open in Chrome</b> ಆಯ್ಕೆ ಮಾಡಿ</div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;">
+        <span style="background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">5</span>
+        <div style="font-size:13px;color:#333;">Chrome ನಲ್ಲಿ <b>⋮</b> ಒತ್ತಿ → <b>Add to Home Screen</b> ✅</div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <span style="background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">6</span>
+        <div style="font-size:13px;color:#333;">Name: <b>SVT ORDER BOOK</b> → <b>Add</b> ✅</div>
+      </div>
+    </div>
+
+    <div style="background:#E8F5E9;border-radius:12px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:12px;color:var(--green);font-weight:700;">💡 ಸುಲಭ ವಿಧಾನ — WhatsApp Pin:</div>
+      <div style="font-size:12px;color:#555;margin-top:6px;">WhatsApp → <b>My No 1</b> chat ಮೇಲೆ <b>long press</b> → 📌 <b>Pin</b> ಒತ್ತಿ → ಯಾವಾಗಲೂ ಮೇಲೆ ಇರುತ್ತದೆ!</div>
+    </div>
+
+    <button onclick="document.getElementById('homeMo').style.display='none'" style="width:100%;background:var(--blue);color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;">✅ ಸರಿ, ಅರ್ಥ ಆಯಿತು</button>
+  </div>
+</div>
+
+<!-- PHONE2 CONFIRM MODAL -->
+<div id="ph2Mo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:600;align-items:flex-end;">
+  <div style="background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px;">
+    <div style="font-size:15px;font-weight:800;color:var(--bluedark);margin-bottom:6px;">📱 2 Numbers ಇದೆ</div>
+    <div id="ph2Info" style="font-size:13px;color:#555;margin-bottom:16px;background:#f5f5f5;padding:10px;border-radius:10px;"></div>
+    <p style="font-size:12px;color:#888;margin-bottom:10px;">ಯಾವ number ಗೆ ಕಳಿಸಬೇಕು?</p>
+    <button onclick="ph2Send('one')" class="btn bblu" style="margin-bottom:8px;">📱 1ನೇ Number ಗೆ ಮಾತ್ರ</button>
+    <button onclick="ph2Send('two')" class="btn" style="background:#7B1FA2;color:#fff;margin-bottom:8px;">📱 2ನೇ Number ಗೆ ಮಾತ್ರ</button>
+    <button onclick="ph2Send('one_then_two')" class="btn bwa" style="margin-bottom:8px;">📱 1ನೇ Number ಗೆ ಕಳಿಸಿ → ನಂತರ 2ನೇ</button>
+    <button onclick="closePh2Mo()" class="btn bgry">ರದ್ದು</button>
+  </div>
+</div>
+
+<!-- FAB for 2nd number -->
+<div id="ph2Fab" style="display:none;position:fixed;bottom:90px;right:16px;background:#FF6F00;color:#fff;border-radius:50px;padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer;z-index:400;box-shadow:0 4px 16px rgba(255,111,0,0.5);align-items:center;gap:8px;">
+  📱 2ನೇ Number ಗೆ ಕಳಿಸಿ
+</div>
+
+<!-- LAST RATE POPUP -->
+<div id="lastRateMo" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;padding:18px;z-index:700;box-shadow:0 8px 32px rgba(0,0,0,0.25);min-width:280px;max-width:340px;">
+  <div style="font-size:14px;font-weight:800;color:var(--bluedark);margin-bottom:12px;" id="lrTitle">📋 ಹಿಂದಿನ Rate</div>
+  <div id="lrContent" style="font-size:13px;"></div>
+  <button onclick="document.getElementById('lastRateMo').style.display='none'" class="btn bblu" style="margin-top:12px;">OK</button>
+</div>
+<div id="lastRateOverlay" onclick="document.getElementById('lastRateMo').style.display='none';document.getElementById('lastRateOverlay').style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:699;"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// FIXED ITEMS — ಯಾವಾಗಲೂ ಇವು ಮಾತ್ರ — ಬೇರೆ ಏನೂ ಇಲ್ಲ
+// ============================================================
+const ITEMS = [
+  {name:'ಪೆಪ್ಪರ್ ಅವಲಕ್ಕಿ 35 ಕೆಜಿ', unit:'bag', color:'#E3F2FD', textColor:'#1565C0'},
+  {name:'ಪೇಪರ್ ಅವಲಕ್ಕಿ 30 ಕೆಜಿ',  unit:'bag', color:'#E3F2FD', textColor:'#1565C0'},
+  {name:'ಪೇಪರ್ ಅವಲಕ್ಕಿ 10 ಕೆಜಿ',  unit:'bag', color:'#E3F2FD', textColor:'#1565C0'},
+  {name:'ಗಟ್ಟಿ ಅವಲಕ್ಕಿ 40 ಕೆಜಿ',   unit:'bag', color:'#E3F2FD', textColor:'#1565C0'},
+  {name:'ಗಟ್ಟಿ ಅವಲಕ್ಕಿ 30 ಕೆಜಿ',   unit:'bag', color:'#E3F2FD', textColor:'#1565C0'},
+  {name:'ಗಟ್ಟಿ ಅವಲಕ್ಕಿ 10 ಕೆಜಿ',   unit:'bag', color:'#E3F2FD', textColor:'#1565C0'},
+  {name:'ಸ್ಪೆಷಲ್ ಪೇಪರ್ 30 ಕೆಜಿ', unit:'bag', color:'#E3F2FD', textColor:'#1565C0'},
+  {name:'ರೆಡ್ ಪೇಪರ್ ಅವಲಕ್ಕಿ 35 ಕೆಜಿ', unit:'kg', color:'#FFEBEE', textColor:'#C62828'},
+  {name:'ರೆಡ್ ಪೇಪರ್ ಅವಲಕ್ಕಿ 30 ಕೆಜಿ', unit:'kg', color:'#FFEBEE', textColor:'#C62828'},
+  {name:'ರೆಡ್ ಪೇಪರ್ ಅವಲಕ್ಕಿ 10 ಕೆಜಿ', unit:'kg', color:'#FFEBEE', textColor:'#C62828'},
+  {name:'ಬಾಂಬೆ ಗಟ್ಟಿ ವೈಟ್', unit:'kg', color:'#E8F5E9', textColor:'#2E7D32'},
+  {name:'ಬಾಂಬೆ ಗಟ್ಟಿ ರೆಡ್',  unit:'kg', color:'#E8F5E9', textColor:'#2E7D32'}
+];
+
+// Rates stored separately — never mixed with item list
+const RATES_KEY = 'svt_rates_v1';
+const DATA_KEY  = 'svt_data_v1';
+
+// In-memory cache
+let _ratesCache = {};
+let _dataCache = null;
+
+function getRates(){ return _ratesCache; }
+function saveRatesStore(obj){
+  _ratesCache = obj;
+  // Always save to localStorage (works offline + WhatsApp file)
+  try{ localStorage.setItem(RATES_KEY, JSON.stringify(obj)); }catch(e){}
+  // Also try persistent storage if available
+  try{ if(window.storage) window.storage.set(RATES_KEY, JSON.stringify(obj)); }catch(e){}
+}
+
+function getRate(name){ return getRates()[name]||0; }
+
+// DATA = customers, records, areas, offlineQueue ONLY
+let DATA = {customers:[], records:[], areas:Array(10).fill(''), offlineQueue:[]};
+
+async function loadData(){
+  try{
+    // Try persistent storage first
+    if(window.storage){
+      // Load rates from localStorage first (always reliable)
+      _ratesCache = JSON.parse(localStorage.getItem(RATES_KEY)||'{}');
+      // Try persistent storage to override if available
+      try{
+        const ratesResult = await window.storage.get(RATES_KEY);
+        if(ratesResult && ratesResult.value) _ratesCache = JSON.parse(ratesResult.value)||{};
+      }catch(e){}
+
+      try{
+        const dataResult = await window.storage.get(DATA_KEY);
+        if(dataResult){
+          const d = JSON.parse(dataResult.value);
+          DATA.customers=d.customers||[];
+          DATA.records=d.records||[];
+          DATA.areas=d.areas||Array(10).fill('');
+          DATA.offlineQueue=d.offlineQueue||[];
+        }
+      }catch(e){
+        const s = localStorage.getItem(DATA_KEY);
+        if(s){ const d=JSON.parse(s); DATA.customers=d.customers||[]; DATA.records=d.records||[]; DATA.areas=d.areas||Array(10).fill(''); DATA.offlineQueue=d.offlineQueue||[]; }
+      }
+    } else {
+      // Fallback to localStorage
+      _ratesCache = JSON.parse(localStorage.getItem(RATES_KEY)||'{}');
+      const s = localStorage.getItem(DATA_KEY);
+      if(s){ const d=JSON.parse(s); DATA.customers=d.customers||[]; DATA.records=d.records||[]; DATA.areas=d.areas||Array(10).fill(''); DATA.offlineQueue=d.offlineQueue||[]; }
+    }
+  }catch(e){ console.log('loadData error:', e); }
+}
+
+function saveData(){
+  // Always save to localStorage first
+  const json = JSON.stringify(DATA);
+  try{ localStorage.setItem(DATA_KEY, json); }catch(e){}
+  // Also try persistent storage
+  try{ if(window.storage) window.storage.set(DATA_KEY, json); }catch(e){}
+}
+
+// ============================================================
+// ONLINE/OFFLINE
+// ============================================================
+function updStatus(){
+  const on=navigator.onLine;
+  document.getElementById('sDot').className='sdot'+(on?'':' off');
+  document.getElementById('sTxt').textContent=on?'Online':'Offline';
+  document.getElementById('offAlert').className='offalert'+(on?'':' show');
+  updQBadge();
+  if(on) procQueue();
+}
+function updQBadge(){
+  const n=DATA.offlineQueue.length, b=document.getElementById('qBadge');
+  b.style.display=n>0?'inline':'none'; b.textContent=n+' pending';
+}
+function procQueue(){
+  if(!DATA.offlineQueue.length) return;
+  const q=DATA.offlineQueue[0];
+  const p=fmtPhone(q.phone);
+  window.open('https://wa.me/'+p+'?text='+encodeURIComponent(q.msg),'_blank');
+  DATA.offlineQueue.shift(); saveData(); updQBadge();
+  if(DATA.offlineQueue.length>0) setTimeout(()=>showToast('📤 '+DATA.offlineQueue.length+' messages pending...'),2000);
+  else showToast('✅ All queued messages sent!');
+}
+window.addEventListener('online',updStatus);
+window.addEventListener('offline',updStatus);
+
+function fmtPhone(p){ p=(p||'').replace(/\D/g,''); return p.length===10?'91'+p:p; }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  const idx=['order','delivery','customers','rates'].indexOf(name);
+  if(idx>=0) document.querySelectorAll('.tab')[idx].classList.add('active');
+  if(name==='order'){ buildOrderTable(); renderHist(); setToday('oDate'); }
+  if(name==='delivery'){ renderDeliveryReport(); }
+  if(name==='customers'){ renderCusts(); fillAreaDrops(); }
+  if(name==='rates'){ renderRates(); renderAreas(); }
+}
+
+// ============================================================
+// ORDER TABLE
+// ============================================================
+function buildOrderTable(){
+  const rates=getRates();
+  document.getElementById('oTbody').innerHTML = ITEMS.map((item,i)=>{
+    const isKg=item.unit==='kg';
+    const rate=rates[item.name]||0;
+    return `<tr style="background:${item.color||'#fff'}">
+      <td class="iname" style="color:${item.textColor||'var(--bluedark)'}">${item.name}${isKg?'<br><span class="kgbadge">₹/ಕೆಜಿ</span>':''}</td>
+      <td><input type="number" id="oq${i}" placeholder="0" min="0" oninput="recalc()" style="width:55px;"></td>
+      <td><input type="number" id="od${i}" placeholder="0" min="0" oninput="recalc()" style="width:55px;"></td>
+      <td class="pend ok" id="op${i}">0</td>
+      <td>
+        <input type="number" id="rt${i}" value="${rate}" min="0"
+          style="width:65px;padding:4px 5px;font-size:12px;margin:0;border:2px solid var(--bluepale);border-radius:8px;background:#fff;font-weight:700;color:var(--bluedark);"
+          oninput="updateRateInline(${i})"
+          title="Rate edit ಮಾಡಿ">
+        <div style="font-size:9px;color:#aaa;text-align:center;">${isKg?'₹/ಕೆಜಿ':'₹/bag'} <span onclick="showLastRate(${i},'${item.name}')" style="cursor:pointer;font-size:11px;background:#E3F2FD;border-radius:4px;padding:1px 5px;color:#1565C0;">📋</span></div>
+      </td>
+      <td id="oa${i}" style="font-weight:700;color:var(--bluedark);font-size:12px;">—</td>
+    </tr>`;
+  }).join('');
+}
+
+
+
+function showLastRate(itemIdx, itemName){
+  const custName = document.getElementById('oName').value.trim();
+  if(!custName){ return; } // No customer selected
+
+  // Find last order/delivery for this customer with this item
+  const history = DATA.records
+    .filter(r => r.name === custName && r.rows && r.rows.some(row => row.name === itemName && row.rate > 0))
+    .sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  const title = document.getElementById('lrTitle');
+  const cont = document.getElementById('lrContent');
+
+  title.textContent = '📋 ' + custName + ' — ' + itemName;
+
+  if(!history.length){
+    cont.innerHTML = '<span style="color:#aaa;">ಈ ಮೊದಲು ಈ item ಕೊಟ್ಟ ದಾಖಲೆ ಇಲ್ಲ</span>';
+  } else {
+    let html = '';
+    history.slice(0,5).forEach(r=>{
+      const row = r.rows.find(x=>x.name===itemName);
+      if(row && row.rate > 0){
+        const isKg = row.unit==='kg';
+        html += '<div style="display:flex;justify-content:space-between;padding:7px 10px;margin-bottom:5px;border-radius:8px;background:var(--bluepale);">'
+          + '<span style="color:#555;font-size:12px;">📅 '+formatDateDMY(r.date)+'</span>'
+          + '<span style="font-weight:800;color:var(--bluedark);">₹'+row.rate+(isKg?'/ಕೆಜಿ':'/bag')+'</span>'
+          + '</div>';
+      }
+    });
+    cont.innerHTML = html || '<span style="color:#aaa;">Rate data ಇಲ್ಲ</span>';
+  }
+
+  document.getElementById('lastRateMo').style.display='block';
+  document.getElementById('lastRateOverlay').style.display='block';
+}
+
+function updateRateInline(i){
+  const inp = document.getElementById('rt'+i);
+  if(!inp) return;
+  const newRate = parseFloat(inp.value)||0;
+  const rates = getRates();
+  rates[ITEMS[i].name] = newRate;
+  _ratesCache = rates; // update cache
+  saveRatesStore(rates);
+  recalc(); // recalculate amounts immediately
+}
+
+
+// ============================================================
+// PHONE / CONTACT HANDLER
+// ============================================================
+let pendingPhoneField = null;
+function handleTelClick(e, fieldId){
+  e.preventDefault();
+  pendingPhoneField = fieldId;
+  // Open dialer — user can pick from contacts there
+  // After returning, prompt to paste number
+  showToast('📞 Contacts ತೆರೆಯುತ್ತಿದೆ... ಆದ ಮೇಲೆ number ನೇರವಾಗಿ ಟೈಪ್ ಮಾಡಿ');
+  setTimeout(()=>{ document.getElementById(fieldId)?.focus(); }, 300);
+}
+
+function recalc(){
+  const rates=getRates(); let total=0, pendLines=[];
+  ITEMS.forEach((item,i)=>{
+    const ord=parseFloat(document.getElementById('oq'+i)?.value)||0;
+    const del=parseFloat(document.getElementById('od'+i)?.value)||0;
+    const pend=Math.max(0,ord-del);
+    const qty=del>0?del:ord;
+    const amt=qty*(rates[item.name]||0);
+    total+=amt;
+    const isKg=item.unit==='kg';
+    const uLbl=isKg?'ಕೆಜಿ':'bags';
+    const pEl=document.getElementById('op'+i), aEl=document.getElementById('oa'+i);
+    if(pEl){pEl.textContent=pend>0?pend+' '+uLbl:'0'; pEl.className='pend'+(pend>0?'':' ok');}
+    if(aEl) aEl.textContent=amt>0?'₹'+amt:'—';
+    if(pend>0) pendLines.push({name:item.name,pend,uLbl,rate:rates[item.name]||0});
+  });
+  document.getElementById('oTot').textContent=total;
+  const ps=document.getElementById('oPend');
+  ps.innerHTML=pendLines.length>0?`<div class="pendsumm"><div class="pendsumm-title">⏳ Pending Balance</div>${pendLines.map(p=>`<div class="pendline">🔴 ${p.name}: ${p.pend} ${p.uLbl} (₹${p.pend*p.rate})</div>`).join('')}</div>`:'';
+}
+
+function setToday(id){ const el=document.getElementById(id); if(el&&!el.value) el.value=new Date().toISOString().split('T')[0]; }
+
+function getRows(){
+  const rates=getRates();
+  return ITEMS.map((item,i)=>({
+    name:item.name,
+    rate: parseFloat(document.getElementById('rt'+i)?.value) || rates[item.name] || 0,
+    unit:item.unit,
+    ordered:parseFloat(document.getElementById('oq'+i)?.value)||0,
+    delivered:parseFloat(document.getElementById('od'+i)?.value)||0,
+    pending:Math.max(0,(parseFloat(document.getElementById('oq'+i)?.value)||0)-(parseFloat(document.getElementById('od'+i)?.value)||0))
+  }));
+}
+
+// ============================================================
+// BUILD MESSAGE
+// ============================================================
+function formatDateDMY(dateStr){
+  if(!dateStr) return '';
+  const parts = dateStr.split('-');
+  if(parts.length===3) return parts[2]+'.'+parts[1]+'.'+parts[0];
+  return dateStr;
+}
+
+function buildMsg(name,date,type,rows,note){
+  // Header — SVT bold, NANJANGUD bold
+  const typeLabel = type==='delivery' ? '🚚 DELIVERY REPORT' : '📋 ORDER COPY';
+  let lines=[
+    `*S V T*`,
+    `🤝`,
+    `*NANJANGUD*`,
+    `━━━━━━━━━━━━━━━━`,
+    `*${typeLabel}*`,
+    `📅 ದಿನಾಂಕ: ${formatDateDMY(date)}`,
+    `━━━━━━━━━━━━━━━━`
+  ];
+
+  // For delivery: show only delivered items. For order: show all ordered items
+  const activeRows = type==='delivery'
+    ? rows.filter(r=>r.delivered>0)
+    : rows.filter(r=>r.ordered>0);
+
+  activeRows.forEach(r=>{
+    const qty = type==='delivery' ? r.delivered : r.ordered;
+    const isKg=r.unit==='kg';
+    const rate=r.rate||0;
+    const rLbl = isKg ? `₹${rate}/ಕೆಜಿ` : `₹${rate}/bag`;
+    let line=`🔴 *${r.name}* × ${qty} bags${rate>0?' × '+rLbl:''}`;
+    lines.push(line);
+  });
+
+  if(note) lines.push(`📝 ${note}`);
+  lines.push(`━━━━━━━━━━━━━━━━`);
+
+  const pends=rows.filter(r=>r.pending>0);
+
+  if(type==='delivery'){
+    if(pends.length>0){
+      // Partial delivery
+      lines.push(`⚠️ *ನಿಮ್ಮ ಇನ್ನು ಉಳಿದ ಆರ್ಡರ್ ಸದ್ಯದಲ್ಲೇ ತಲುಪಲಿದೆ*`);
+      lines.push(`━━━━━━━━━━━━━━━━`);
+      lines.push(`⏳ *Pending:*`);
+      pends.forEach(r=>lines.push(`🔴 ${r.name}: ${r.pending} ${r.unit==='kg'?'ಕೆಜಿ':'bags'}`));
+      lines.push(`━━━━━━━━━━━━━━━━`);
+    } else {
+      // Full delivery
+      lines.push(`✅ *ಇಂದು ನಿಮ್ಮ ಆರ್ಡರ್ ಪೂರ್ಣಗೊಳ್ಳಲಿದೆ*`);
+      lines.push(`━━━━━━━━━━━━━━━━`);
+    }
+  } else {
+    // Order
+    lines.push(`📋 *ನಿಮ್ಮ ಆರ್ಡರನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ*`);
+    lines.push(`━━━━━━━━━━━━━━━━`);
+  }
+
+  lines.push(`🙏 *ಧನ್ಯವಾದಗಳು* 🙏`);
+  return lines.join('\n');
+}
+
+// ============================================================
+// SAVE ORDER
+// ============================================================
+function buildCurrent(){
+  const name=document.getElementById('oName').value.trim();
+  const phone=document.getElementById('oPhone').value.trim();
+  const phone2=(document.getElementById('oPhone2')?.value||'').trim();
+  const date=document.getElementById('oDate').value;
+  const type=document.getElementById('oType').value;
+  const note=document.getElementById('oNote').value.trim();
+  if(!name){showToast('⚠️ ಗ್ರಾಹಕರ ಹೆಸರು ಹಾಕಿ!');return null;}
+  if(!phone){showToast('⚠️ Mobile Number 1 ಹಾಕಿ!');return null;}
+  const rows=getRows().filter(r=>r.ordered>0||r.delivered>0);
+  if(!rows.length){showToast('⚠️ ಒಂದು Item qty ಹಾಕಿ!');return null;}
+  return {name,phone,phone2,date,type,note,rows,msg:buildMsg(name,date,type,rows,note)};
+}
+
+function doSaveCopy(){
+  const c=buildCurrent(); if(!c) return;
+  DATA.records.unshift({id:Date.now(),...c,ts:new Date().toLocaleString()});
+  autoAddCust(c.name,c.phone); saveData();
+  navigator.clipboard.writeText(c.msg).catch(()=>{ const t=document.createElement('textarea');t.value=c.msg;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t); });
+  showToast('✅ Saved & Copied!'); renderHist();
+}
+
+function doSaveWA(){
+  const c=buildCurrent(); if(!c) return;
+  DATA.records.unshift({id:Date.now(),...c,ts:new Date().toLocaleString()});
+  autoAddCust(c.name,c.phone,c.phone2); saveData();
+  renderHist();
+  autoBackup();
+  askPh2(c.phone, c.phone2||'', c.msg);
+  showToast('✅ Saved!');
+}
+
+// ============================================================
+// PHONE2 SEND LOGIC
+// ============================================================
+let ph2Msg='', ph2Phone='', ph2Phone2='';
+
+function askPh2(phone, phone2, msg){
+  if(!phone2||!phone2.trim()){
+    sendToWA(phone, msg);
+    return;
+  }
+  ph2Phone=phone; ph2Phone2=phone2; ph2Msg=msg;
+  document.getElementById('ph2Info').innerHTML=`📞 Number 1: <b>${phone}</b><br>📞 Number 2: <b>${phone2}</b>`;
+  document.getElementById('ph2Mo').style.display='flex';
+}
+
+function ph2Send(opt){
+  closePh2Mo();
+  if(opt==='one'){
+    const p=fmtPhone(ph2Phone);
+    if(p) window.open('https://wa.me/'+p+'?text='+encodeURIComponent(ph2Msg),'_blank');
+    showToast('✅ 1ನೇ Number ಗೆ ಕಳಿಸಲಾಯಿತು!');
+  } else if(opt==='two'){
+    const p=fmtPhone(ph2Phone2);
+    if(p) window.open('https://wa.me/'+p+'?text='+encodeURIComponent(ph2Msg),'_blank');
+    showToast('✅ 2ನೇ Number ಗೆ ಕಳಿಸಲಾಯಿತು!');
+  } else if(opt==='one_then_two'){
+    // Send to 1st — then show floating button for 2nd
+    const p1=fmtPhone(ph2Phone);
+    if(p1) window.open('https://wa.me/'+p1+'?text='+encodeURIComponent(ph2Msg),'_blank');
+    // Show floating button for 2nd number
+    const fab = document.getElementById('ph2Fab');
+    fab.style.display='flex';
+    fab.onclick=function(){
+      const p2=fmtPhone(ph2Phone2);
+      if(p2) window.open('https://wa.me/'+p2+'?text='+encodeURIComponent(ph2Msg),'_blank');
+      fab.style.display='none';
+      showToast('✅ 2ನೇ Number ಗೂ ಕಳಿಸಲಾಯಿತು!');
+    };
+    showToast('✅ 1ನೇ ಆಯಿತು — ಕೆಳಗೆ 🟠 button ಒತ್ತಿ 2ನೇ ಕಳಿಸಿ');
+  }
+}
+
+function closePh2Mo(){ document.getElementById('ph2Mo').style.display='none'; }
+
+function sendToWA(phone, msg, phone2){
+  if(!navigator.onLine){
+    if(phone) DATA.offlineQueue.push({phone,msg,ts:new Date().toISOString()});
+    if(phone2) DATA.offlineQueue.push({phone:phone2,msg,ts:new Date().toISOString()});
+    saveData(); updQBadge();
+    showToast('📵 Offline — Queued! Online ಬಂದಾಗ auto send ಆಗುತ್ತದೆ');
+    return;
+  }
+  const p=fmtPhone(phone);
+  if(!p){showToast('⚠️ Phone number ಇಲ್ಲ!');return;}
+  window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg),'_blank');
+  // Send to second number after short delay
+  if(phone2 && phone2.trim()){
+    const p2=fmtPhone(phone2);
+    if(p2) setTimeout(()=>window.open('https://wa.me/'+p2+'?text='+encodeURIComponent(msg),'_blank'),1500);
+  }
+}
+
+function doClear(){
+  document.getElementById('oName').value='';
+  document.getElementById('oPhone').value='';
+  if(document.getElementById('oPhone2')) document.getElementById('oPhone2').value='';
+  document.getElementById('oNote').value='';
+  document.getElementById('oType').value='order';
+  ITEMS.forEach((_,i)=>{
+    const q=document.getElementById('oq'+i),d=document.getElementById('od'+i);
+    if(q)q.value=''; if(d)d.value='';
+    const p=document.getElementById('op'+i),a=document.getElementById('oa'+i);
+    if(p){p.textContent='0';p.className='pend ok';} if(a)a.textContent='—';
+  });
+  document.getElementById('oTot').textContent='0';
+  document.getElementById('oPend').innerHTML='';
+  showToast('🔄 Cleared!');
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+let delPend=null;
+
+// ============================================================
+// ADD TO EXISTING ORDER
+// ============================================================
+let curAddOrdId = null;
+
+function openAddOrdMo(id){
+  const rec = DATA.records.find(r=>r.id===id);
+  if(!rec || rec.type!=='order') return;
+  curAddOrdId = id;
+
+  document.getElementById('addOrdInfo').innerHTML =
+    `👤 ${rec.name} &nbsp;|&nbsp; 📅 ${rec.date}`;
+
+  // Build table: existing qty + new input
+  document.getElementById('addOrdTbody').innerHTML = ITEMS.map((item,i)=>{
+    const existing = rec.rows.find(r=>r.name===item.name);
+    const curQty = existing ? existing.ordered : 0;
+    const isKg = item.unit==='kg';
+    const uLbl = isKg?'ಕೆಜಿ':'bags';
+    return `<tr>
+      <td style="font-size:11px;font-weight:600;color:var(--bluedark);">${item.name}</td>
+      <td style="text-align:center;font-weight:700;color:var(--blue);">${curQty} ${uLbl}</td>
+      <td><input type="number" id="ao${i}" placeholder="0" min="0" oninput="updAddOrdTotal()" style="width:55px;padding:5px;margin:0;"></td>
+      <td class="pend ok" id="aot${i}">${curQty} ${uLbl}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('addOrdMo').classList.add('show');
+}
+
+function updAddOrdTotal(){
+  const rec = DATA.records.find(r=>r.id===curAddOrdId);
+  if(!rec) return;
+  ITEMS.forEach((item,i)=>{
+    const existing = rec.rows.find(r=>r.name===item.name);
+    const curQty = existing ? existing.ordered : 0;
+    const addQty = parseFloat(document.getElementById('ao'+i)?.value)||0;
+    const total = curQty + addQty;
+    const isKg = item.unit==='kg';
+    const uLbl = isKg?'ಕೆಜಿ':'bags';
+    const el = document.getElementById('aot'+i);
+    if(el){ el.textContent = total+' '+uLbl; el.className='pend'+(addQty>0?'':' ok'); }
+  });
+}
+
+function closeAddOrdMo(){
+  document.getElementById('addOrdMo').classList.remove('show');
+  curAddOrdId = null;
+}
+
+function saveAddOrd(action){
+  const rec = DATA.records.find(r=>r.id===curAddOrdId);
+  if(!rec) return;
+
+  const rates = getRates();
+  // Update existing rows with added quantities
+  const newRows = ITEMS.map((item,i)=>{
+    const existing = rec.rows.find(r=>r.name===item.name) || {name:item.name,rate:rates[item.name]||0,unit:item.unit,ordered:0,delivered:0,pending:0};
+    const addQty = parseFloat(document.getElementById('ao'+i)?.value)||0;
+    const newOrdered = existing.ordered + addQty;
+    const newPending = Math.max(0, newOrdered - (existing.delivered||0));
+    return {...existing, ordered:newOrdered, pending:newPending};
+  }).filter(r=>r.ordered>0);
+
+  // Update the record in place
+  rec.rows = newRows;
+  rec.ts = new Date().toLocaleString();
+  saveData();
+  renderHist();
+
+  const msg = buildMsg(rec.name, rec.date, 'order', newRows, rec.note||'');
+  closeAddOrdMo();
+
+  if(action==='copy'){
+    navigator.clipboard.writeText(msg).catch(()=>{ const t=document.createElement('textarea');t.value=msg;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t); });
+    showToast('✅ Order Updated & Copied!');
+  } else {
+    sendToWA(rec.phone, msg);
+    showToast('✅ Order Updated!');
+  }
+}
+
+
+// ============================================================
+// DELIVERY REPORT PAGE
+// ============================================================
+function renderDeliveryReport(){
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
+  const filter = document.getElementById('dlvFilter')?.value || 'all';
+
+  const allRecs = DATA.records.filter(r => !r.date || new Date(r.date) >= cutoff);
+  const deliveries = allRecs.filter(r => r.type==='delivery');
+  const pendingOrders = allRecs.filter(r => r.type==='order' && r.rows.some(it=>it.pending>0));
+
+  // Update summary
+  const tc = document.getElementById('dlvTotalCount');
+  const pc = document.getElementById('dlvPendCount');
+  if(tc) tc.textContent = deliveries.length;
+  if(pc) pc.textContent = pendingOrders.length;
+
+  let recs = [];
+  if(filter==='all') recs = allRecs;
+  else if(filter==='delivery') recs = deliveries;
+  else recs = pendingOrders;
+
+  const el = document.getElementById('dlvList');
+  if(!el) return;
+
+  if(!recs.length){
+    el.innerHTML='<div class="empty"><div class="ei">🚚</div><p>ಯಾವುದೇ records ಇಲ್ಲ</p></div>';
+    return;
+  }
+
+  el.innerHTML = recs.map(r=>{
+    const isDelivery = r.type==='delivery';
+    const activeRows = r.rows.filter(it=>it.ordered>0||it.delivered>0);
+    const pends = r.rows.filter(it=>it.pending>0);
+    const total = activeRows.reduce((s,it)=>{ const q=it.delivered>0?it.delivered:it.ordered; return s+q*(it.rate||0); },0);
+
+    return `<div class="hitem${isDelivery?' delrec':''}" style="cursor:default;">
+      <div class="hmeta">
+        <div style="flex:1;">
+          <div class="hname">${r.name}</div>
+          <div class="hdetail">📅 ${formatDateDMY(r.date)}${r.phone?' | 📞 '+r.phone:''}</div>
+          <div style="margin-top:6px;">
+            ${activeRows.map(it=>{
+              const qty=it.delivered>0?it.delivered:it.ordered;
+              const isKg=it.unit==='kg', uLbl=isKg?'ಕೆಜಿ':'bags';
+              return `<div style="font-size:12px;padding:3px 0;border-bottom:1px solid #f5f5f5;">
+                <span style="color:var(--bluedark);font-weight:600;">${it.name}</span>
+                <span style="color:#555;"> — ${qty} ${uLbl}</span>
+                ${it.rate>0?`<span style="color:var(--blue);font-weight:600;"> × ₹${it.rate}</span>`:''}
+                ${it.pending>0?`<span style="background:#FFF3E0;color:var(--accent);font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:4px;">⏳ ${it.pending} ${isKg?'ಕೆಜಿ':'bags'} pending</span>`:''}
+              </div>`;
+            }).join('')}
+          </div>
+          ${r.note?`<div style="font-size:11px;color:#888;margin-top:4px;">📝 ${r.note}</div>`:''}
+        </div>
+        <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+          <span class="badge ${isDelivery?'gbadge':'bbadge'}">${isDelivery?'✅ Delivery':'📋 Order'}</span>
+          ${total>0?`<div style="font-weight:800;color:var(--bluedark);font-size:13px;margin-top:4px;">₹${total}</div>`:''}
+          ${pends.length>0?`<div style="font-size:10px;color:var(--accent);font-weight:700;margin-top:2px;">⏳ Pending</div>`:''}
+        </div>
+      </div>
+      <div class="hact">
+        <button class="btn bwa bsm" onclick="resend(${r.id})">💬 Resend</button>
+        <button class="btn bred bsm" onclick="delRec(${r.id})">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function downloadDeliveryReport(){
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
+  const recs = DATA.records.filter(r => !r.date || new Date(r.date) >= cutoff);
+  if(!recs.length){ showToast('⚠️ Records ಇಲ್ಲ!'); return; }
+
+  const deliveries = recs.filter(r=>r.type==='delivery');
+  const orders = recs.filter(r=>r.type==='order');
+
+  let txt = 'S V T NANJANGUD\n';
+  txt += 'Delivery Report — '+new Date().toLocaleDateString()+'\n';
+  txt += '='.repeat(45)+'\n\n';
+  txt += `✅ Total Deliveries: ${deliveries.length}\n`;
+  txt += `📋 Total Orders: ${orders.length}\n`;
+  txt += `⏳ Pending Orders: ${orders.filter(r=>r.rows.some(it=>it.pending>0)).length}\n`;
+  txt += '='.repeat(45)+'\n\n';
+
+  // Group by date
+  const byDate = {};
+  recs.forEach(r=>{ const d=r.date||'Unknown'; if(!byDate[d]) byDate[d]=[]; byDate[d].push(r); });
+
+  Object.keys(byDate).sort().reverse().forEach(date=>{
+    txt += `📅 ${date}\n${'─'.repeat(35)}\n`;
+    byDate[date].forEach(r=>{
+      const isD = r.type==='delivery';
+      txt += `  ${isD?'✅':'📋'} ${r.name}${r.phone?' ('+r.phone+')':''}\n`;
+      r.rows.filter(it=>it.ordered>0||it.delivered>0).forEach(it=>{
+        const qty=it.delivered>0?it.delivered:it.ordered;
+        const isKg=it.unit==='kg', uLbl=isKg?'ಕೆಜಿ':'bags';
+        txt += `     • ${it.name}: ${qty} ${uLbl}`;
+        if(it.rate>0) txt += ` × ₹${it.rate} = ₹${qty*it.rate}`;
+        if(it.pending>0) txt += ` [⏳ ${it.pending} ${uLbl} pending]`;
+        txt += '\n';
+      });
+      if(r.note) txt += `     📝 ${r.note}\n`;
+      txt += '\n';
+    });
+  });
+
+  showReportModal(txt, 'SVT_DeliveryReport_'+new Date().toISOString().split('T')[0]);
+}
+
+
+function renderOrderSummary(recs){
+  const summaryDiv = document.getElementById('orderSummary');
+  const contentDiv = document.getElementById('orderSummaryContent');
+  if(!summaryDiv||!contentDiv) return;
+
+  if(!recs||!recs.length){ summaryDiv.style.display='none'; return; }
+
+  // Aggregate all items across all orders
+  const totals = {};
+  recs.forEach(r=>{
+    r.rows.filter(it=>it.ordered>0).forEach(it=>{
+      if(!totals[it.name]) totals[it.name]={qty:0, unit:it.unit||'bag'};
+      totals[it.name].qty += it.ordered;
+    });
+  });
+
+  const entries = Object.entries(totals).filter(([k,v])=>v.qty>0);
+  if(!entries.length){ summaryDiv.style.display='none'; return; }
+
+  // Group by color
+  const blueItems = ITEMS.filter(i=>i.color==='#E3F2FD').map(i=>i.name);
+  const redItems  = ITEMS.filter(i=>i.color==='#FFEBEE').map(i=>i.name);
+  const greenItems= ITEMS.filter(i=>i.color==='#E8F5E9').map(i=>i.name);
+
+  let html = '';
+  entries.forEach(([name, data])=>{
+    const isBlue  = blueItems.includes(name);
+    const isRed   = redItems.includes(name);
+    const isGreen = greenItems.includes(name);
+    const bg    = isRed?'#FFEBEE':isGreen?'#E8F5E9':'#E3F2FD';
+    const color = isRed?'#C62828':isGreen?'#2E7D32':'#1565C0';
+    const uLbl  = data.unit==='kg'?'ಕೆಜಿ':'bags';
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:6px;border-radius:10px;background:${bg};">
+      <span style="font-size:13px;font-weight:600;color:${color};">${name}</span>
+      <span style="font-size:15px;font-weight:800;color:${color};">${data.qty} ${uLbl}</span>
+    </div>`;
+  });
+
+  contentDiv.innerHTML = html;
+  summaryDiv.style.display = 'block';
+}
+
+function renderHist(){
+  const el=document.getElementById('oHist'); if(!el) return;
+  const cutoff=new Date(); cutoff.setDate(cutoff.getDate()-30);
+  const recs=DATA.records.filter(r=>r.type==='order' && (!r.date||new Date(r.date)>=cutoff));
+  if(!recs.length){el.innerHTML='<div class="empty"><div class="ei">📋</div><p>ಯಾವುದೇ record ಇಲ್ಲ</p></div>';return;}
+  // Show order summary
+  renderOrderSummary(recs);
+
+  el.innerHTML=recs.map(r=>{
+    const total=r.rows.reduce((s,it)=>{const q=it.delivered>0?it.delivered:it.ordered;return s+q*(it.rate||0);},0);
+    const pends=r.rows.filter(it=>it.pending>0);
+    const isOrd=r.type==='order';
+    return `<div class="hitem${isOrd?'':' delrec'}">
+      <div class="hmeta" onclick="${isOrd?'openDelMo('+r.id+')':''}">
+        <div>
+          <div class="hname">${r.name}</div>
+          <div class="hdetail">${formatDateDMY(r.date)} • ${r.rows.filter(it=>it.ordered>0||it.delivered>0).map(it=>it.name.split(' ')[0]).join(', ')}</div>
+          ${pends.length>0?`<div style="margin-top:4px;">${pends.map(p=>`<span style="background:#FFF3E0;color:var(--accent);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-right:3px;">⏳ ${p.name.split(' ')[0]}: ${p.pending}</span>`).join('')}</div>`:''}
+        </div>
+        <div style="text-align:right;">
+          <span class="badge ${isOrd?'bbadge':'gbadge'}">${isOrd?'Order':'Delivery'}</span>
+          ${total>0?`<div style="font-weight:800;color:var(--bluedark);font-size:13px;margin-top:4px;">₹${total}</div>`:''}
+        </div>
+      </div>
+      <div class="hact" onclick="event.stopPropagation()">
+        ${isOrd?`<button class="btn bgrn bsm" onclick="openDelMo(${r.id})">🚚 Deliver</button>`:''}
+        ${isOrd?`<button class="btn bblu bsm" onclick="openAddOrdMo(${r.id})">➕ Order</button>`:''}
+        <button class="btn bwa bsm" onclick="resend(${r.id})">💬 Resend</button>
+        <button class="btn bred bsm" onclick="delRec(${r.id})">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function delRec(id){
+  if(delPend===id){ DATA.records=DATA.records.filter(x=>x.id!==id); saveData(); renderHist(); delPend=null; showToast('🗑️ Deleted'); }
+  else{ delPend=id; showToast('🗑️ ಒಮ್ಮೆ ಮತ್ತೆ ಒತ್ತಿ Delete ಮಾಡಿ'); setTimeout(()=>delPend=null,3000); }
+}
+
+function resend(id){
+  const r=DATA.records.find(x=>x.id===id); if(!r) return;
+  const msg=buildMsg(r.name,r.date,r.type,r.rows,r.note||'');
+  askPh2(r.phone, r.phone2||'', msg);
+  showToast('✅ Resent!');
+}
+
+// ============================================================
+// DELIVERY MODAL
+// ============================================================
+let curDelId=null;
+function openDelMo(id){
+  const rec=DATA.records.find(r=>r.id===id); if(!rec||rec.type!=='order') return;
+  curDelId=id;
+  document.getElementById('delInfo').innerHTML=`<b>👤 ${rec.name}</b> | 📅 ${rec.date}`;
+  const ordRows=rec.rows.filter(r=>r.ordered>0);
+  document.getElementById('delTbody').innerHTML=ordRows.map((r,i)=>`
+    <tr>
+      <td style="font-size:11px;font-weight:600;color:var(--bluedark);">${r.name}</td>
+      <td style="text-align:center;font-weight:700;color:var(--blue);">${r.ordered}</td>
+      <td><input type="number" id="dd${i}" value="${r.ordered}" min="0" oninput="updDelPend()" style="width:55px;padding:5px;margin:0;"></td>
+      <td class="pend ok" id="dp${i}">0</td>
+      <td style="font-size:12px;font-weight:600;color:var(--bluedark);">₹${r.rate||0}${r.unit==='kg'?'/ಕೆಜಿ':'/bag'}</td>
+    </tr>`).join('');
+  const d=document.getElementById('delDate'); if(d) d.value=new Date().toISOString().split('T')[0];
+  document.getElementById('delNote').value='';
+  document.getElementById('delMo').classList.add('show');
+  setTimeout(updDelPend,100);
+}
+function updDelPend(){
+  const rec=DATA.records.find(r=>r.id===curDelId); if(!rec) return;
+  rec.rows.filter(r=>r.ordered>0).forEach((r,i)=>{
+    const inp=document.getElementById('dd'+i), pEl=document.getElementById('dp'+i); if(!inp||!pEl) return;
+    const pend=Math.max(0,r.ordered-(parseFloat(inp.value)||0));
+    pEl.textContent=pend; pEl.className='pend'+(pend>0?'':' ok');
+  });
+}
+function closeDelMo(){ document.getElementById('delMo').classList.remove('show'); curDelId=null; }
+function saveDel(action){
+  const rec=DATA.records.find(r=>r.id===curDelId); if(!rec) return;
+  const date=document.getElementById('delDate').value;
+  const note=document.getElementById('delNote').value.trim();
+  const ordRows=rec.rows.filter(r=>r.ordered>0);
+  const delRows=ordRows.map((r,i)=>({...r,delivered:parseFloat(document.getElementById('dd'+i)?.value)||0,pending:Math.max(0,r.ordered-(parseFloat(document.getElementById('dd'+i)?.value)||0))}));
+  const msg=buildMsg(rec.name,date,'delivery',delRows,note);
+  // Save delivery record
+  DATA.records.unshift({id:Date.now(),name:rec.name,phone:rec.phone,date,type:'delivery',rows:delRows,note,ts:new Date().toLocaleString()});
+
+  // Partial or full delivery check
+  const hasPending = delRows.some(r=>r.pending>0);
+  if(hasPending){
+    // Partial — update order with remaining pending qty
+    const orig = DATA.records.find(r=>r.id===curDelId);
+    if(orig){
+      orig.rows = delRows.filter(r=>r.pending>0).map(r=>({...r, ordered:r.pending, delivered:0, pending:0}));
+    }
+  } else {
+    // Full delivery — remove order
+    DATA.records = DATA.records.filter(r=>r.id!==curDelId);
+  }
+
+  saveData(); renderHist(); closeDelMo();
+  setTimeout(()=>goPage('delivery'), 300);
+  if(action==='copy'){
+    navigator.clipboard.writeText(msg).catch(()=>{});
+    showToast('✅ Delivery Saved & Copied!');
+  } else {
+    autoBackup();
+    askPh2(rec.phone, rec.phone2||'', msg);
+    showToast('✅ Delivery Saved!');
+  }
+}
+
+// ============================================================
+// AUTOCOMPLETE
+// ============================================================
+let suggTimer=null;
+function showSugg(val){
+  clearTimeout(suggTimer);
+  const box=document.getElementById('suggBox'); if(!box) return;
+  if(!val||val.length<1){box.style.display='none';return;}
+  const q=val.toLowerCase();
+  const hits=DATA.customers.filter(c=>c.name.toLowerCase().includes(q)||(c.phone&&c.phone.includes(q))).slice(0,8);
+  if(!hits.length){box.style.display='none';return;}
+  const re=new RegExp('('+val.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  box.innerHTML=hits.map(c=>`<div class="suggitem" onmousedown="pickSugg('${c.name.replace(/'/g,"\\'")}','${c.phone||''}','${c.phone2||''}')">
+    <span style="background:var(--blue);color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">${c.name.charAt(0)}</span>
+    <div><div class="sname">${c.name.replace(re,'<span class="shi">$1</span>')}</div>
+    <div style="display:flex;gap:6px;margin-top:2px;">${c.phone?`<span class="sphone">📞 ${c.phone}</span>`:''}${c.area?`<span class="sarea">${c.area}</span>`:''}</div></div>
+  </div>`).join('');
+  box.style.display='block';
+}
+function pickSugg(name,phone,phone2){
+  document.getElementById('oName').value=name;
+  if(phone) document.getElementById('oPhone').value=phone;
+  const p2el=document.getElementById('oPhone2');
+  if(p2el) p2el.value=phone2||'';
+  hideSugg();
+}
+function hideSugg(){ suggTimer=setTimeout(()=>{const b=document.getElementById('suggBox');if(b)b.style.display='none';},200); }
+
+// ============================================================
+// CUSTOMERS
+// ============================================================
+function autoAddCust(name,phone,phone2=''){
+  if(!name||!phone) return;
+  if(!DATA.customers.some(c=>c.phone===phone))
+    DATA.customers.push({id:Date.now(),name,phone,phone2:phone2||'',area:''});
+}
+function addCust(){
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  const phone2=(document.getElementById('cPhone2')?.value||'').trim();
+  const area=document.getElementById('cArea').value;
+  if(!name||!phone){showToast('⚠️ ಹೆಸರು ಮತ್ತು number 1 ಹಾಕಿ!');return;}
+  if(DATA.customers.some(c=>c.phone===phone)){showToast('⚠️ ಈ number ಇದೆ!');return;}
+  DATA.customers.push({id:Date.now(),name,phone,phone2,area}); saveData();
+  document.getElementById('cName').value=''; document.getElementById('cPhone').value='';
+  if(document.getElementById('cPhone2')) document.getElementById('cPhone2').value='';
+  document.getElementById('cArea').value=''; document.getElementById('cAreaTxt').textContent='— Area ಆಯ್ಕೆ ಮಾಡಿ —';
+  showToast('✅ Customer Added!'); renderCusts();
+}
+let cpPend=null;
+function renderCusts(){
+  const el=document.getElementById('custList'); if(!el) return;
+  if(!DATA.customers.length){el.innerHTML='<div class="empty"><div class="ei">👥</div><p>ಯಾವುದೇ customer ಇಲ್ಲ</p></div>';return;}
+  el.innerHTML=DATA.customers.map((c,i)=>`
+    <div class="hitem" style="border-left-color:var(--green);cursor:default;">
+      <div class="hmeta">
+        <div><div class="hname">${c.name}</div><div class="hdetail">📞 ${c.phone}${c.area?' • '+c.area:''}</div></div>
+        <div class="hact"><button class="btn bwa bsm" onclick="quickWA('${c.phone}','ನಮಸ್ಕಾರ ${c.name} ಅವರೇ! — SVT Nanjangud')">💬</button><button class="btn bred bsm" onclick="delCust(${i})">🗑️</button></div>
+      </div>
+    </div>`).join('');
+}
+function delCust(i){
+  if(cpPend===i){ DATA.customers.splice(i,1); saveData(); renderCusts(); cpPend=null; showToast('🗑️ Deleted'); }
+  else{ cpPend=i; showToast('🗑️ ಒಮ್ಮೆ ಮತ್ತೆ ಒತ್ತಿ Delete ಮಾಡಿ'); setTimeout(()=>cpPend=null,3000); }
+}
+function quickWA(phone,msg){ sendToWA(phone,msg); }
+
+// ============================================================
+// AREA PICKER
+// ============================================================
+function getFilledAreas(){ return DATA.areas.map((a,i)=>({name:a,idx:i})).filter(x=>x.name.trim()); }
+function fillAreaDrops(){
+  const opts=getFilledAreas();
+  // cArea select options are set dynamically via picker modal
+}
+function openAreaPicker(){
+  const filled=getFilledAreas();
+  const cur=document.getElementById('cArea').value;
+  const el=document.getElementById('areaPickList'); if(!el) return;
+  if(!filled.length){el.innerHTML='<div style="font-size:13px;color:#aaa;padding:8px;">Areas ಇಲ್ಲ — Rates page ನಲ್ಲಿ add ಮಾಡಿ</div>';}
+  else{ el.innerHTML=filled.map(x=>{const sel=cur===x.name;return `<div onclick="pickArea('${x.name.replace(/'/g,"\\'")}',${x.idx})" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:6px;cursor:pointer;background:${sel?'var(--blue)':'var(--bluepale)'};border:2px solid ${sel?'var(--bluedark)':'transparent'};">
+    <span style="background:${sel?'rgba(255,255,255,0.25)':'var(--blue)'};color:#fff;border-radius:8px;padding:4px 10px;font-weight:800;font-size:14px;min-width:32px;text-align:center;">${x.idx+1}</span>
+    <span style="font-weight:700;font-size:15px;color:${sel?'#fff':'var(--bluedark)'};flex:1;">${x.name}</span>
+    ${sel?'<span style="color:#fff;font-size:18px;">✓</span>':''}
+  </div>`}).join('');}
+  document.getElementById('areaMo').classList.add('show');
+}
+function pickArea(name,idx){
+  document.getElementById('cArea').value=name;
+  document.getElementById('cAreaTxt').textContent=name;
+  document.getElementById('cAreaBtn').style.borderColor='var(--blue)';
+  closeAreaPicker();
+}
+function closeAreaPicker(){ document.getElementById('areaMo').classList.remove('show'); }
+
+// ============================================================
+// BROADCAST AREA PICKER
+// ============================================================
+let bcSel=[];
+function openBcPicker(){
+  const filled=getFilledAreas();
+  const el=document.getElementById('bcAreaList'); if(!el) return;
+  const allSel=bcSel.length===0;
+  let html=`<div onclick="toggleBcArea('all')" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:6px;cursor:pointer;background:${allSel?'var(--blue)':'var(--bluepale)'};border:2px solid ${allSel?'var(--bluedark)':'transparent'};">
+    <span style="background:${allSel?'rgba(255,255,255,0.25)':'var(--blue)'};color:#fff;border-radius:8px;padding:4px 10px;font-weight:800;">★</span>
+    <span style="font-weight:700;font-size:15px;color:${allSel?'#fff':'var(--bluedark)'};flex:1;">ಎಲ್ಲರಿಗೂ (All)</span>${allSel?'<span style="color:#fff;font-size:18px;">✓</span>':''}
+  </div>`;
+  filled.forEach(x=>{const sel=bcSel.includes(x.name);html+=`<div onclick="toggleBcArea('${x.name.replace(/'/g,"\\'")}') " style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:6px;cursor:pointer;background:${sel?'var(--blue)':'#fff'};border:2px solid ${sel?'var(--bluedark)':'#e0e0e0'};box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+    <span style="background:${sel?'rgba(255,255,255,0.25)':'var(--blue)'};color:#fff;border-radius:8px;padding:4px 10px;font-weight:800;min-width:32px;text-align:center;">${x.idx+1}</span>
+    <span style="font-weight:700;font-size:15px;color:${sel?'#fff':'var(--bluedark)'};flex:1;">${x.name}</span>
+    <span style="width:22px;height:22px;border-radius:6px;border:2px solid ${sel?'#fff':'var(--blue)'};background:${sel?'#fff':'transparent'};display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--blue);font-weight:800;">${sel?'✓':''}</span>
+  </div>`;});
+  el.innerHTML=html;
+  document.getElementById('bcMo').classList.add('show');
+}
+function toggleBcArea(a){ if(a==='all'){bcSel=[];}else{const i=bcSel.indexOf(a);i>=0?bcSel.splice(i,1):bcSel.push(a);} openBcPicker(); }
+function confirmBc(){
+  const inp=document.getElementById('bcArea'), btn=document.getElementById('bcTxt');
+  if(!bcSel.length){inp.value='all';btn.textContent='📍 ಎಲ್ಲರಿಗೂ (All)';}
+  else{inp.value=bcSel.join(',');btn.textContent='📍 '+bcSel.join(', ');}
+  closeBcPicker();
+}
+function closeBcPicker(){ document.getElementById('bcMo').classList.remove('show'); }
+
+let bcSendList=[], bcMessage='', bcIndex=0;
+
+function doBroadcast(){
+  const areaVal=document.getElementById('bcArea').value;
+  const msg=document.getElementById('bcMsg').value.trim();
+  if(!msg){showToast('⚠️ Message ಹಾಕಿ!');return;}
+  const custs=areaVal==='all'?DATA.customers:DATA.customers.filter(c=>areaVal.split(',').includes(c.area));
+  if(!custs.length){showToast('⚠️ Customers ಇಲ್ಲ!');return;}
+  // Only send user's message - nothing else
+  bcSendList=custs.slice();
+  bcMessage=msg;
+  bcIndex=0;
+  showToast(`📢 ${custs.length} customers ಗೆ msg ಕಳಿಸಲಾಗುತ್ತದೆ`);
+  sendNextBc();
+}
+
+
+// ============================================================
+// IMAGE BROADCAST
+// ============================================================
+let bcImageCusts = [], bcImageIdx = 0, bcImageUrl = '';
+
+function doImageBroadcast(){
+  document.getElementById('bcImageInput').click();
+}
+
+function handleBcImage(input){
+  if(!input.files||!input.files[0]) return;
+  const file = input.files[0];
+  bcImageUrl = URL.createObjectURL(file);
+
+  const areaVal = document.getElementById('bcArea').value;
+  const custs = areaVal==='all' ? DATA.customers : DATA.customers.filter(c=>areaVal.split(',').includes(c.area));
+  if(!custs.length){ showToast('⚠️ Customers ಇಲ್ಲ!'); return; }
+
+  bcImageCusts = custs.slice();
+  bcImageIdx = 0;
+  showToast(`🖼️ ${custs.length} customers ಗೆ image ಕಳಿಸಲಾಗುತ್ತದೆ`);
+  sendNextImage();
+}
+
+function sendNextImage(){
+  if(bcImageIdx >= bcImageCusts.length){
+    showToast('✅ ಎಲ್ಲರಿಗೂ image ಕಳಿಸಲಾಗಿದೆ!');
+    document.getElementById('bcImgNextBtn').style.display='none';
+    return;
+  }
+  const c = bcImageCusts[bcImageIdx];
+  const p = fmtPhone(c.phone);
+  // Open WhatsApp for this customer - user manually attaches image
+  if(p) window.open('https://wa.me/'+p,'_blank');
+  bcImageIdx++;
+  if(bcImageIdx < bcImageCusts.length){
+    const btn = document.getElementById('bcImgNextBtn');
+    if(btn){
+      btn.style.display='block';
+      btn.textContent='📷 ಮುಂದೆ: '+bcImageCusts[bcImageIdx].name+' ('+bcImageIdx+'/'+bcImageCusts.length+')';
+    }
+    showToast('📷 Image ಕಳಿಸಿ → ಮುಂದೆ button ಒತ್ತಿ');
+  } else {
+    showToast('✅ ಎಲ್ಲರಿಗೂ ಕಳಿಸಲಾಗಿದೆ!');
+    const btn = document.getElementById('bcImgNextBtn');
+    if(btn) btn.style.display='none';
+  }
+}
+
+function sendNextBc(){
+  if(bcIndex>=bcSendList.length){
+    document.getElementById('bcNextBtn').style.display='none';
+    document.getElementById('bcPhone2Btn').style.display='none';
+    showToast('✅ ಎಲ್ಲರಿಗೂ msg ಕಳಿಸಲಾಗಿದೆ!');
+    return;
+  }
+  const c=bcSendList[bcIndex];
+  const p=fmtPhone(c.phone);
+  if(p) window.open('https://wa.me/'+p+'?text='+encodeURIComponent(bcMessage),'_blank');
+
+  // If phone2 exists, show separate button to send to 2nd number
+  const ph2Btn = document.getElementById('bcPhone2Btn');
+  if(c.phone2&&c.phone2.trim()){
+    const p2=fmtPhone(c.phone2);
+    ph2Btn.style.display='block';
+    ph2Btn.textContent='📱 '+c.name+' 2ನೇ Number ಗೆ ಕಳಿಸಿ';
+    ph2Btn.onclick=function(){
+      if(p2) window.open('https://wa.me/'+p2+'?text='+encodeURIComponent(bcMessage),'_blank');
+      ph2Btn.style.display='none';
+      showToast('✅ 2ನೇ Number ಗೂ ಕಳಿಸಲಾಯಿತು!');
+    };
+  } else {
+    ph2Btn.style.display='none';
+  }
+  bcIndex++;
+  if(bcIndex<bcSendList.length){
+    const btn=document.getElementById('bcNextBtn');
+    btn.style.display='block';
+    btn.textContent='➡️ ಮುಂದೆ: '+bcSendList[bcIndex].name+' ('+bcIndex+'/'+bcSendList.length+')';
+  } else {
+    document.getElementById('bcNextBtn').style.display='none';
+    showToast('✅ ಎಲ್ಲರಿಗೂ msg ಕಳಿಸಲಾಗಿದೆ!');
+  }
+}
+
+// ============================================================
+// RATES
+// ============================================================
+
+// ============================================================
+// BACKUP / RESTORE
+// ============================================================
+function doBackup(silent){
+  const payload={version:1,saved:new Date().toISOString(),rates:getRates(),data:DATA};
+  const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='SVT_Backup_'+new Date().toISOString().split('T')[0]+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  if(!silent) showToast('✅ Backup file Downloads ನಲ್ಲಿ save ಆಯಿತು');
+}
+function autoBackup(){
+  try{
+    const today=new Date().toISOString().split('T')[0];
+    if(localStorage.getItem('svt_last_backup')===today) return;
+    doBackup(true);
+    localStorage.setItem('svt_last_backup',today);
+  }catch(e){}
+}
+function doRestore(input){
+  if(!input.files||!input.files[0]) return;
+  const reader=new FileReader();
+  reader.onload=function(){
+    try{
+      const p=JSON.parse(reader.result);
+      if(!p||!p.data) throw new Error('bad');
+      DATA.customers=p.data.customers||[];
+      DATA.records=p.data.records||[];
+      DATA.areas=p.data.areas||Array(10).fill('');
+      DATA.offlineQueue=p.data.offlineQueue||[];
+      saveRatesStore(p.rates||{});
+      saveData();
+      buildOrderTable(); renderHist(); renderRates(); renderAreas(); renderCusts();
+      showToast('✅ Restore ಆಯಿತು! '+DATA.customers.length+' customers');
+    }catch(e){ showToast('⚠️ ಈ file ಸರಿಯಿಲ್ಲ'); }
+    input.value='';
+  };
+  reader.readAsText(input.files[0]);
+}
+
+function renderRates(){
+  const rates=getRates();
+  document.getElementById('ratesList').innerHTML=ITEMS.map((item,i)=>{
+    const isKg=item.unit==='kg';
+    return `<div class="pricrow">
+      <div class="pname">${item.name}<br><span style="font-size:10px;color:#888;">${isKg?'₹/ಕೆಜಿ':'₹/bag'}</span></div>
+      <span style="font-size:11px;color:#888;">₹</span>
+      <input type="number" id="rate${i}" value="${rates[item.name]||0}" placeholder="0" style="background:#fff;">
+    </div>`;
+  }).join('');
+  // Rate change item select
+  const sel=document.getElementById('rcItem');
+  if(sel) sel.innerHTML='<option value="">— Item ಆಯ್ಕೆ ಮಾಡಿ —</option>'+ITEMS.map(it=>`<option>${it.name}</option>`).join('');
+}
+
+function saveRates(){
+  const rates=getRates();
+  ITEMS.forEach((item,i)=>{ const inp=document.getElementById('rate'+i); if(inp) rates[item.name]=parseFloat(inp.value)||0; });
+  _ratesCache = rates; // update cache immediately
+  saveRatesStore(rates);
+  buildOrderTable(); // refresh order table
+  showToast('✅ Rates Saved!');
+}
+
+function doRateBC(){
+  const item=document.getElementById('rcItem').value;
+  const oldR=document.getElementById('rcOld').value;
+  const newR=document.getElementById('rcNew').value;
+  if(!item){showToast('⚠️ Item ಆಯ್ಕೆ ಮಾಡಿ!');return;}
+  const msg=`*S V T NANJANGUD*\n📣 *RATE CHANGE*\n━━━━━━━━━━━━━━━━\n🔄 *${item}*\n${oldR?'🔴 ಹಳೆಯ: ₹'+oldR+'\n':''}🟢 ಹೊಸ ರೇಟ್: ₹${newR}\n━━━━━━━━━━━━━━━━\nDhanyavada 🙏\n*SVT Nanjangud*`;
+  if(!DATA.customers.length){showToast('⚠️ Customers ಇಲ್ಲ!');return;}
+  openMsgMo(DATA.customers[0].phone, msg+`\n_(${DATA.customers.length} customers)_`);
+}
+
+// ============================================================
+// AREAS
+// ============================================================
+function renderAreas(){
+  document.getElementById('areasList').innerHTML=DATA.areas.map((a,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+      <span style="background:var(--blue);color:#fff;border-radius:8px;padding:5px 10px;font-weight:800;font-size:14px;min-width:34px;text-align:center;flex-shrink:0;">${i+1}</span>
+      <input type="text" id="ar${i}" value="${a}" placeholder="${i+1}. Area ಹೆಸರು ಬರೆಯಿರಿ" style="margin-bottom:0;flex:1;">
+    </div>`).join('');
+}
+function saveAreas(){
+  DATA.areas=Array.from({length:10},(_,i)=>{ const inp=document.getElementById('ar'+i); return inp?inp.value.trim():''; });
+  saveData(); showToast('✅ Areas Saved!');
+}
+
+// ============================================================
+// MSG MODAL
+// ============================================================
+let mPhone='',mMsg='',mPhone2='';
+function openMsgMo(phone,msg,phone2=''){ mPhone=phone; mMsg=msg; mPhone2=phone2; document.getElementById('msgPrev').value=msg; document.getElementById('msgMo').classList.add('show'); }
+function closeMsgMo(){ document.getElementById('msgMo').classList.remove('show'); }
+function copyMsg(){ navigator.clipboard.writeText(mMsg).catch(()=>{ const t=document.createElement('textarea');t.value=mMsg;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t); }); showToast('✅ Copied!'); closeMsgMo(); }
+function sendWA(){ sendToWA(mPhone,mMsg,mPhone2); closeMsgMo(); }
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+// ============================================================
+// INIT
+// ============================================================
+
+// ============================================================
+// DOWNLOAD ORDER LIST
+// ============================================================
+
+// ============================================================
+// REPORT — HTML TABLE in new tab
+// ============================================================
+function showReportModal(txt, title){
+  // Build beautiful HTML report
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
+  const recs = DATA.records.filter(r=>(!r.date||new Date(r.date)>=cutoff) && r.type==='order');
+  const isDelivery = title.includes('Delivery');
+  const filtered = isDelivery ? recs : recs.filter(r=>r.type==='order');
+
+  const today = new Date().toLocaleDateString('en-IN');
+  const fromDate = new Date(); fromDate.setDate(fromDate.getDate()-30);
+  const fromStr = fromDate.toLocaleDateString('en-IN');
+
+  let rows = '';
+  let grandTotal = 0;
+
+  filtered.forEach(r=>{
+    const activeItems = r.rows.filter(it=>it.ordered>0||it.delivered>0);
+
+    rows += `<tr class="party-row"><td colspan="3"><b>${r.name}</b> &nbsp;<span style="color:#666;font-size:12px;">📅 ${r.date}</span></td></tr>`;
+    rows += `<tr class="thead-row"><th>Item</th><th>Qty</th><th>Rate</th></tr>`;
+
+    activeItems.forEach(it=>{
+      const qty = it.delivered>0?it.delivered:it.ordered;
+      const isKg = it.unit==='kg';
+      const uLbl = isKg?'ಕೆಜಿ':'bags';
+      rows += `<tr><td>${it.name}</td><td>${qty} ${uLbl}</td><td>₹${it.rate||0}${isKg?'/ಕೆಜಿ':'/bag'}</td></tr>`;
+    });
+  });
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SVT Report</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;padding:12px;background:#f5f5f5;}
+    .header{text-align:center;background:#1565C0;color:#fff;padding:14px;border-radius:10px;margin-bottom:14px;}
+    .header h2{margin:0;font-size:20px;letter-spacing:2px;}
+    .header p{margin:4px 0 0;font-size:12px;opacity:0.85;}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+    td,th{padding:8px 10px;font-size:13px;border-bottom:1px solid #f0f0f0;}
+    .party-row td{background:#E3F2FD;color:#0D47A1;font-size:14px;padding:10px;border-bottom:none;}
+    .thead-row th{background:#1565C0;color:#fff;font-size:12px;text-align:left;}
+    .total-row td{background:#E8F5E9;font-weight:bold;color:#2E7D32;border-top:2px solid #C8E6C9;}
+    .note-row td{background:#FFF8E1;font-size:12px;color:#777;font-style:italic;}
+    .badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:bold;}
+    .obadge{background:#E3F2FD;color:#1565C0;}
+    .dbadge{background:#E8F5E9;color:#2E7D32;}
+    .grand{background:#1565C0;color:#fff;padding:12px;border-radius:10px;text-align:right;font-size:16px;font-weight:bold;margin-bottom:10px;}
+    .footer{text-align:center;font-size:11px;color:#aaa;margin-top:10px;}
+    @media print{body{background:#fff;padding:0;} .no-print{display:none;}}
+  </style></head><body>
+  <div class="header">
+    <h2>🤝 S V T NANJANGUD</h2>
+    <p>${fromStr} to ${today} &nbsp;|&nbsp; Records: ${filtered.length}</p>
+  </div>
+  <table>${rows}</table>
+
+  <div class="footer">SVT Nanjangud — Generated ${today}</div>
+  </body></html>`;
+
+  // Convert HTML to Blob URL and trigger download as .html (opens in any browser/scanner as page)
+  const blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+  const blobUrl = URL.createObjectURL(blob);
+
+  // Try share API first (Android — shares file directly to OKen Scanner, WhatsApp etc)
+  // Show report in fullscreen, then user can print/save as PDF
+  openBlobInFrame(html);
+  // Show PDF save instructions
+  setTimeout(()=>{
+    showToast('📄 Report ತೆರೆದಿದೆ — 🖨️ Print/PDF ಒತ್ತಿ PDF save ಮಾಡಿ');
+  }, 500);
+}
+
+function openBlobInFrame(html){
+  document.getElementById('reportFrame').srcdoc = html;
+  document.getElementById('reportFullMo').style.display='flex';
+}
+
+function shareReportWA(){
+  // Build plain text report and send to WA Saved Messages
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
+  const recs = DATA.records.filter(r=>!r.date||new Date(r.date)>=cutoff);
+  const orders = recs.filter(r=>r.type==='order');
+
+  let txt = '*🤝 S V T NANJANGUD*\n';
+  txt += '*ORDER REPORT*\n';
+  txt += '━━━━━━━━━━━━━━━━\n';
+  txt += `📅 ${new Date().toLocaleDateString('en-IN')}\n`;
+  txt += `Records: ${orders.length}\n`;
+  txt += '━━━━━━━━━━━━━━━━\n\n';
+
+  orders.forEach(r=>{
+    txt += `*${r.name}* — ${r.date}\n`;
+    r.rows.filter(it=>it.ordered>0).forEach(it=>{
+      const isKg=it.unit==='kg', uLbl=isKg?'ಕೆಜಿ':'bags';
+      txt += `  • ${it.name}: ${it.ordered} ${uLbl} × ₹${it.rate||0}\n`;
+    });
+    txt += '\n';
+  });
+
+  txt += '━━━━━━━━━━━━━━━━\n*SVT Nanjangud*';
+
+  // Open WA with text (no phone = opens contact picker, user can select Saved Messages)
+  window.open('https://wa.me/?text='+encodeURIComponent(txt), '_blank');
+  showToast('✅ WhatsApp ತೆರೆದುಕೊಳ್ಳುತ್ತಿದೆ...');
+}
+
+function doPdfSave(){
+  const frame = document.getElementById('reportFrame');
+  if(!frame || !frame.srcdoc){ showToast('⚠️ Report ಇಲ್ಲ!'); return; }
+  // Add print CSS + auto print trigger to html
+  const html = frame.srcdoc.replace('</style>', '@media print{body{-webkit-print-color-adjust:exact;}}</style>')
+                            .replace('</body>', '<script>setTimeout(()=>window.print(),500);<\/script></body>');
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if(win){
+    showToast('🖨️ Print → Save as PDF ಆಯ್ಕೆ ಮಾಡಿ → Gallery ಗೆ save ಆಗುತ್ತದೆ');
+  } else {
+    // Fallback - use Chrome print on current page
+    showToast('Chrome ⋮ → Print → Save as PDF ಮಾಡಿ');
+  }
+  setTimeout(()=>URL.revokeObjectURL(url), 10000);
+}
+
+function closeReportFull(){ document.getElementById('reportFullMo').style.display='none'; }
+function closeReportMo(){}
+function copyReport(){}
+function shareReportWA(){}
+
+function downloadOrderList(){
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
+  const recs = DATA.records.filter(r=>!r.date||new Date(r.date)>=cutoff);
+  if(!recs.length){ showToast('⚠️ ಯಾವುದೇ records ಇಲ್ಲ!'); return; }
+
+  const rates = getRates();
+  let txt = 'S V T NANJANGUD\n';
+  txt += 'Order List — '+new Date().toLocaleDateString('kn-IN')+'\n';
+  txt += '='.repeat(40)+'\n\n';
+
+  recs.forEach(r=>{
+    const total = r.rows.reduce((s,it)=>{ const q=it.delivered>0?it.delivered:it.ordered; return s+q*(it.rate||0); },0);
+    const pends = r.rows.filter(it=>it.pending>0);
+    txt += (r.type==='delivery'?'🚚 DELIVERY':'📋 ORDER')+' — '+r.date+'\n';
+    txt += '👤 '+r.name+(r.phone?' | 📞 '+r.phone:'')+'\n';
+    txt += '-'.repeat(30)+'\n';
+    r.rows.filter(it=>it.ordered>0||it.delivered>0).forEach(it=>{
+      const qty = it.delivered>0?it.delivered:it.ordered;
+      const isKg = it.unit==='kg';
+      const uLbl = isKg?'ಕೆಜಿ':'bags';
+      const amt = qty*(it.rate||0);
+      txt += `  • ${it.name}: ${qty} ${uLbl}`;
+      if(it.rate>0) txt += ` × ₹${it.rate} = ₹${amt}`;
+      txt += '\n';
+      if(it.pending>0) txt += `    ⏳ Pending: ${it.pending} ${uLbl}\n`;
+    });
+    if(total>0) txt += `  💰 Total: ₹${total}\n`;
+    if(r.note) txt += `  📝 ${r.note}\n`;
+    txt += '\n';
+  });
+
+  txt += '='.repeat(40)+'\n';
+  txt += `ಒಟ್ಟು ${recs.length} records\n`;
+
+  // Download as .txt file
+  // Show in modal with copy + share options
+  showReportModal(txt, 'SVT_Orders_'+new Date().toISOString().split('T')[0]);
+}
+
+async function init(){
+  await loadData();
+  updStatus();
+  buildOrderTable();
+  setToday('oDate');
+  renderHist();
+  initPWA();
+  showToast('✅ Data loaded!');
+}
+init();
+
+// ============================================================
+// PWA — Service Worker + Install
+// ============================================================
+let deferredPrompt = null;
+
+function initPWA(){
+  // Create manifest dynamically
+  const manifest = {
+    name: "SVT ORDER BOOK",
+    short_name: "SVT ORDER",
+    description: "SVT Nanjangud Order Management",
+    start_url: window.location.href,
+    display: "standalone",
+    background_color: "#1565C0",
+    theme_color: "#1565C0",
+    orientation: "portrait",
+    icons: [{
+      src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231565C0'/><text y='55' x='50' font-size='50' text-anchor='middle' fill='white'>🤝</text></svg>",
+      sizes: "192x192",
+      type: "image/svg+xml"
+    }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  document.getElementById('pwaManifest').href = url;
+
+  // Register Service Worker
+  if('serviceWorker' in navigator){
+    const swCode = `
+const CACHE = 'svt-v1';
+const FILES = [self.location.href];
+self.addEventListener('install', e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e=>{
+  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e=>{
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match(e.request))));
+});`;
+    const swBlob = new Blob([swCode], {type:'application/javascript'});
+    const swUrl = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl, {scope: '/'})
+      .then(()=>showToast('✅ App offline ready!'))
+      .catch(()=>{});
+  }
+
+  // Install prompt
+  window.addEventListener('beforeinstallprompt', e=>{
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById('installBtn');
+    if(btn) btn.style.display = 'inline';
+  });
+
+  window.addEventListener('appinstalled', ()=>{
+    showToast('🎉 App installed successfully!');
+    const btn = document.getElementById('installBtn');
+    if(btn) btn.style.display = 'none';
+  });
+}
+
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(result=>{
+      if(result.outcome==='accepted') showToast('🎉 App installing...');
+      deferredPrompt = null;
+    });
+  } else {
+    // Manual instructions
+    showToast('Chrome ⋮ → Add to Home Screen ಒತ್ತಿ');
+  }
+}
+</script>
+</body>
+</html>
